@@ -2,7 +2,8 @@
 
 An interactive classroom and DSA visualization studio for **Prime Numbers**, the **Sieve of Eratosthenes**, and **Harmonic Divisor Counting** (`Class 15 - Maths: Prime Numbers`).
 
-Live deployment: [sievevisualizer.vercel.app](https://sievevisualizer.vercel.app)
+Repository: [github.com/Yahoshuva138/-Maths-Prime-Numbers](https://github.com/Yahoshuva138/-Maths-Prime-Numbers)  
+Original Sieve deployment: [sievevisualizer.vercel.app](https://sievevisualizer.vercel.app)
 
 ## Features
 
