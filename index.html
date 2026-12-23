@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/sieve-board.css" />
   <link rel="stylesheet" href="css/dry-run.css" />
   <link rel="stylesheet" href="css/divisors.css" />
+  <link rel="stylesheet" href="css/ladder.css" />
   <link rel="stylesheet" href="css/spf.css" />
   <link rel="stylesheet" href="css/insights.css" />
 </head>
@@ -45,11 +46,14 @@
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="divisors">
           Count Divisors <span class="tab-kbd">3</span>
         </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="ladder">
+          Division Ladder <span class="tab-kbd">4</span>
+        </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="spf">
-          SPF &amp; Factorize <span class="tab-kbd">4</span>
+          SPF Sieve <span class="tab-kbd">5</span>
         </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="insights">
-          Why It Works &amp; Race <span class="tab-kbd">5</span>
+          Proofs &amp; Race <span class="tab-kbd">6</span>
         </button>
       </nav>
 
@@ -411,7 +415,116 @@
     </section>
 
     <!-- ====================================================================
-         TAB 4: SMALLEST PRIME FACTOR (SPF) & O(log N) FACTORIZATION
+         TAB 4: PRIME FACTORIZATION DIVISION LADDER
+         ==================================================================== -->
+    <section class="view-panel" id="view-ladder" aria-label="Prime Factorization Division Ladder">
+      <div class="card dryrun-toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Language</span>
+          <div class="pill-group" id="ldLangTabs">
+            <button class="pill-btn is-active" data-lang="java" type="button">Java</button>
+            <button class="pill-btn" data-lang="python" type="button">Python</button>
+            <button class="pill-btn" data-lang="cpp" type="button">C++</button>
+            <button class="pill-btn" data-lang="js" type="button">JavaScript</button>
+          </div>
+
+          <span class="toolbar-label" style="margin-left:6px;">Loop</span>
+          <div class="pill-group" id="ldVariantToggle">
+            <button class="pill-btn is-active" data-variant="optimal" type="button">d*d ≤ n (O(√n))</button>
+            <button class="pill-btn" data-variant="basic" type="button">while n &gt; 1 (O(n))</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="toolbar-label">Number n</span>
+          <div class="pill-group" id="ldNPresets">
+            <button class="pill-btn is-active" data-n="48" type="button">48 (Class)</button>
+            <button class="pill-btn" data-n="36" type="button">36</button>
+            <button class="pill-btn" data-n="60" type="button">60</button>
+            <button class="pill-btn" data-n="97" type="button">97 (Prime)</button>
+            <button class="pill-btn" data-n="360" type="button">360</button>
+          </div>
+          <input class="n-input" id="ldNInput" type="number" min="2" max="10000" value="48" aria-label="Number n for division ladder" />
+        </div>
+      </div>
+
+      <div class="dryrun-layout">
+        <div class="card">
+          <div class="card-title">
+            <span id="ldCodeHeader">Java Code</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="step-badge" id="ldNBadge">n = 48</span>
+              <button class="btn btn-ghost btn-sm" id="ldCopyBtn" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="code-box" id="ldCodeBox"></div>
+          <div class="badge-row">
+            <div class="complexity-pill">Time: <span id="ldTimeBadge">O(√n)</span></div>
+            <div class="complexity-pill">Output: <span>Prime Factors + Exponents</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Live Step Narration</span>
+            <span>Division Ladder &amp; Exponents</span>
+          </div>
+          <div class="narration-box" id="ldNarration"></div>
+
+          <div class="watch-metrics">
+            <div class="watch-box">
+              <div class="label">Divisor d</div>
+              <div class="val" id="ldValD" style="color:var(--ptr-i);">—</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Current n</div>
+              <div class="val" id="ldValCur" style="color:var(--ptr-j);">48</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Factors</div>
+              <div class="val" id="ldValCount">0</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Mod Checks</div>
+              <div class="val" id="ldValChecks">0</div>
+            </div>
+          </div>
+
+          <div class="ladder-stage">
+            <div class="ladder-cols" id="ldLadderCols"></div>
+            <div class="ladder-results">
+              <div class="toolbar-label">Factors Found</div>
+              <div class="ladder-eq-line" id="ldEqLine"></div>
+              <div class="ladder-exp-box" id="ldExpBox"></div>
+              <div class="ladder-div-bridge" id="ldDivBridge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="transport-bar">
+        <div class="transport-scrubber">
+          <span class="step-badge" id="ldStepBadge">Step 0 / 0</span>
+          <input type="range" id="ldScrubber" min="0" max="0" value="0" aria-label="Division ladder step scrubber" />
+        </div>
+        <div class="transport-row">
+          <div class="transport-btns">
+            <button class="btn btn-secondary" id="ldResetBtn" type="button">⏮ Reset</button>
+            <button class="btn btn-secondary" id="ldBackBtn" type="button">◀ Back</button>
+            <button class="btn btn-primary" id="ldPlayBtn" type="button">▶ Play</button>
+            <button class="btn btn-secondary" id="ldStepBtn" type="button">Step ▶</button>
+            <button class="btn btn-secondary" id="ldEndBtn" type="button">Skip ⏭</button>
+          </div>
+          <label class="speed-control">
+            Speed <span id="ldSpeedVal" class="mono">1.0×</span>
+            <input type="range" id="ldSpeed" min="150" max="1250" step="50" value="750" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 5: SMALLEST PRIME FACTOR (SPF) & O(log N) FACTORIZATION
          ==================================================================== -->
     <section class="view-panel" id="view-spf" aria-label="Smallest Prime Factor Visualizer">
       <div class="card dryrun-toolbar">
@@ -526,7 +639,7 @@
     </section>
 
     <!-- ====================================================================
-         TAB 5: WHY IT WORKS & COMPLEXITY RACE
+         TAB 6: WHY IT WORKS & COMPLEXITY RACE
          ==================================================================== -->
     <section class="view-panel" id="view-insights" aria-label="Algorithm Insights and Complexity Race">
       <div class="insights-grid">
@@ -626,7 +739,7 @@
         <div class="shortcut-row"><span>Play / Pause active visualizer</span><kbd>Space</kbd></div>
         <div class="shortcut-row"><span>Step forward / backward</span><span><kbd>→</kbd> / <kbd>←</kbd></span></div>
         <div class="shortcut-row"><span>Reset current visualizer</span><kbd>R</kbd></div>
-        <div class="shortcut-row"><span>Switch tabs 1–5</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></span></div>
+        <div class="shortcut-row"><span>Switch tabs 1–6</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></span></div>
         <div class="shortcut-row"><span>Toggle Whiteboard / Code Lab theme</span><kbd>T</kbd></div>
       </div>
     </div>
@@ -638,6 +751,7 @@
   <script defer src="js/sieve-view.js"></script>
   <script defer src="js/dryrun-view.js"></script>
   <script defer src="js/divisors-view.js"></script>
+  <script defer src="js/ladder-view.js"></script>
   <script defer src="js/spf-view.js"></script>
   <script defer src="js/insights-view.js"></script>
   <script defer src="js/app.js"></script>

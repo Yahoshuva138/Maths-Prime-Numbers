@@ -431,6 +431,160 @@
     }
   };
 
+  const LADDER_TEMPLATES = {
+    java: {
+      label: 'Java',
+      optimal: {
+        lines: [
+          'public List<Integer> factorize(int n) {',
+          '    List<Integer> factors = new ArrayList<>();',
+          '    for (int d = 2; d * d <= n; d++) {',
+          '        while (n % d == 0) {',
+          '            factors.add(d);',
+          '            n /= d;',
+          '        }',
+          '    }',
+          '    if (n > 1) {',
+          '        factors.add(n);',
+          '    }',
+          '    return factors;',
+          '}'
+        ],
+        map: { initList: 2, outerFor: 3, whileDiv: 4, record: 5, tailCheck: 9, tailAdd: 10, returnRes: 12 }
+      },
+      basic: {
+        lines: [
+          'public List<Integer> factorizeBasic(int n) {',
+          '    List<Integer> factors = new ArrayList<>();',
+          '    int d = 2;',
+          '    while (n > 1) {',
+          '        if (n % d == 0) {',
+          '            factors.add(d);',
+          '            n /= d;',
+          '        } else {',
+          '            d++;',
+          '        }',
+          '    }',
+          '    return factors;',
+          '}'
+        ],
+        map: { initList: 2, whileLoop: 4, checkDiv: 5, record: 6, incD: 9, returnRes: 12 }
+      }
+    },
+    python: {
+      label: 'Python',
+      optimal: {
+        lines: [
+          'def factorize(n: int) -> list[int]:',
+          '    factors = []',
+          '    d = 2',
+          '    while d * d <= n:',
+          '        while n % d == 0:',
+          '            factors.append(d)',
+          '            n //= d',
+          '        d += 1',
+          '    if n > 1:',
+          '        factors.append(n)',
+          '    return factors'
+        ],
+        map: { initList: 2, outerFor: 4, whileDiv: 5, record: 6, tailCheck: 9, tailAdd: 10, returnRes: 11 }
+      },
+      basic: {
+        lines: [
+          'def factorize_basic(n: int) -> list[int]:',
+          '    factors = []',
+          '    d = 2',
+          '    while n > 1:',
+          '        if n % d == 0:',
+          '            factors.append(d)',
+          '            n //= d',
+          '        else:',
+          '            d += 1',
+          '    return factors'
+        ],
+        map: { initList: 2, whileLoop: 4, checkDiv: 5, record: 6, incD: 9, returnRes: 10 }
+      }
+    },
+    cpp: {
+      label: 'C++',
+      optimal: {
+        lines: [
+          'vector<int> factorize(int n) {',
+          '    vector<int> factors;',
+          '    for (int d = 2; d * d <= n; d++) {',
+          '        while (n % d == 0) {',
+          '            factors.push_back(d);',
+          '            n /= d;',
+          '        }',
+          '    }',
+          '    if (n > 1) {',
+          '        factors.push_back(n);',
+          '    }',
+          '    return factors;',
+          '}'
+        ],
+        map: { initList: 2, outerFor: 3, whileDiv: 4, record: 5, tailCheck: 9, tailAdd: 10, returnRes: 12 }
+      },
+      basic: {
+        lines: [
+          'vector<int> factorizeBasic(int n) {',
+          '    vector<int> factors;',
+          '    int d = 2;',
+          '    while (n > 1) {',
+          '        if (n % d == 0) {',
+          '            factors.push_back(d);',
+          '            n /= d;',
+          '        } else {',
+          '            d++;',
+          '        }',
+          '    }',
+          '    return factors;',
+          '}'
+        ],
+        map: { initList: 2, whileLoop: 4, checkDiv: 5, record: 6, incD: 9, returnRes: 12 }
+      }
+    },
+    js: {
+      label: 'JavaScript',
+      optimal: {
+        lines: [
+          'function factorize(n) {',
+          '  const factors = [];',
+          '  for (let d = 2; d * d <= n; d++) {',
+          '    while (n % d === 0) {',
+          '      factors.push(d);',
+          '      n = Math.floor(n / d);',
+          '    }',
+          '  }',
+          '  if (n > 1) {',
+          '    factors.push(n);',
+          '  }',
+          '  return factors;',
+          '}'
+        ],
+        map: { initList: 2, outerFor: 3, whileDiv: 4, record: 5, tailCheck: 9, tailAdd: 10, returnRes: 12 }
+      },
+      basic: {
+        lines: [
+          'function factorizeBasic(n) {',
+          '  const factors = [];',
+          '  let d = 2;',
+          '  while (n > 1) {',
+          '    if (n % d === 0) {',
+          '      factors.push(d);',
+          '      n = Math.floor(n / d);',
+          '    } else {',
+          '      d++;',
+          '    }',
+          '  }',
+          '  return factors;',
+          '}'
+        ],
+        map: { initList: 2, whileLoop: 4, checkDiv: 5, record: 6, incD: 9, returnRes: 12 }
+      }
+    }
+  };
+
   function escapeHtml(str) {
     return str
       .replace(/&/g, '&amp;')
@@ -468,7 +622,7 @@
 
     // Known method names
     work = work.replace(
-      /\b(sieve|sieveNaive|sieve_naive|countDivisors|count_divisors|smallestPrimeFactor|smallest_prime_factor|fill|add|append|push_back|push|begin|end)\b/g,
+      /\b(sieve|sieveNaive|sieve_naive|countDivisors|count_divisors|smallestPrimeFactor|smallest_prime_factor|factorize|factorizeBasic|factorize_basic|fill|add|append|push_back|push|begin|end|floor)\b/g,
       (m) => stash(`<span class="syn-fn">${m}</span>`)
     );
 
@@ -492,6 +646,7 @@
     SIEVE_TEMPLATES,
     DIVISOR_TEMPLATES,
     SPF_TEMPLATES,
+    LADDER_TEMPLATES,
     renderCodeBox
   };
 })(window);

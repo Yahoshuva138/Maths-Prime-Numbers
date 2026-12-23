@@ -607,7 +607,148 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Complexity Race Benchmark Runner
+     5. Prime Factorization Division Ladder Builder
+     ------------------------------------------------------------------------ */
+  function formatExpSummary(factors) {
+    const counts = new Map();
+    factors.forEach((f) => counts.set(f, (counts.get(f) || 0) + 1));
+    const expStr = Array.from(counts.entries())
+      .map(([b, e]) => (e > 1 ? `${b}${toSup(e)}` : `${b}`))
+      .join(' × ');
+    const expCaret = Array.from(counts.entries())
+      .map(([b, e]) => `${b}^${e}`)
+      .join(' × ');
+    let divTotal = 1;
+    const divTerms = Array.from(counts.values()).map((e) => {
+      divTotal *= e + 1;
+      return `(${e}+1)`;
+    });
+    return {
+      expStr,
+      expCaret,
+      divisorCount: divTotal,
+      divisorFormula: divTerms.length ? `${divTerms.join(' × ')} = ${divTotal}` : '1'
+    };
+  }
+
+  function buildLadderSteps(startN, variant) {
+    const optimal = variant !== 'basic';
+    const n = Math.max(2, Math.min(10000, Math.round(startN || 48)));
+    const steps = [];
+    const rows = [];
+    const factors = [];
+    let cur = n;
+    let checks = 0;
+
+    const snap = (lineKey, msg, opts = {}) => {
+      const summary = formatExpSummary(factors);
+      steps.push({
+        lineKey,
+        msg,
+        n,
+        cur,
+        d: opts.d ?? null,
+        rows: rows.map((r) => ({ ...r })),
+        factors: factors.slice(),
+        checks,
+        done: Boolean(opts.done),
+        ...summary
+      });
+    };
+
+    snap('initList', `Initialize empty <strong>factors</strong> list for <strong>n = ${n}</strong>.`, { d: 2 });
+
+    if (optimal) {
+      let skippedStart = null;
+      let skippedEnd = null;
+      let d = 2;
+
+      const flushSkipped = () => {
+        if (skippedStart !== null) {
+          const rangeText = skippedStart === skippedEnd ? `${skippedStart}` : `${skippedStart}..${skippedEnd}`;
+          snap('outerFor', `Tested <strong>d = ${rangeText}</strong> — not divisible by ${cur}, advance d.`, {
+            d: skippedEnd
+          });
+          skippedStart = null;
+          skippedEnd = null;
+        }
+      };
+
+      for (; d * d <= cur; d++) {
+        checks++;
+        if (cur % d === 0) {
+          flushSkipped();
+          snap('whileDiv', `Check <strong>${cur} % ${d} == 0</strong> ✅ — ${d} divides ${cur}!`, { d });
+          while (cur % d === 0) {
+            rows.push({ div: d, num: cur });
+            factors.push(d);
+            const nextVal = cur / d;
+            snap('record', `<strong>${cur} ÷ ${d} = ${nextVal}</strong> — record prime factor <strong>${d}</strong>.`, { d });
+            cur = nextVal;
+            checks++;
+          }
+        } else {
+          if (skippedStart === null) skippedStart = d;
+          skippedEnd = d;
+        }
+      }
+      flushSkipped();
+
+      if (cur > 1) {
+        snap('tailCheck', `Loop ends because <strong>${d}² = ${d * d} &gt; ${cur}</strong>. Remaining <strong>n = ${cur} &gt; 1</strong> must be prime!`, { d });
+        rows.push({ div: cur, num: cur });
+        factors.push(cur);
+        cur = 1;
+        snap('tailAdd', `<strong>${rows[rows.length - 1].num} ÷ ${rows[rows.length - 1].num} = 1</strong> — append remaining prime <strong>${rows[rows.length - 1].div}</strong>.`, {
+          d: rows[rows.length - 1].div
+        });
+      }
+    } else {
+      let d = 2;
+      let skippedStart = null;
+      let skippedEnd = null;
+
+      const flushSkipped = () => {
+        if (skippedStart !== null) {
+          const rangeText = skippedStart === skippedEnd ? `${skippedStart}` : `${skippedStart}..${skippedEnd}`;
+          snap('incD', `<strong>${cur}</strong> not divisible by <strong>${rangeText}</strong> — increment d to <strong>${skippedEnd + 1}</strong>.`, {
+            d: skippedEnd + 1
+          });
+          skippedStart = null;
+          skippedEnd = null;
+        }
+      };
+
+      while (cur > 1) {
+        checks++;
+        if (cur % d === 0) {
+          flushSkipped();
+          snap('checkDiv', `Check <strong>${cur} % ${d} == 0</strong> ✅ — divide by ${d}.`, { d });
+          rows.push({ div: d, num: cur });
+          factors.push(d);
+          const nextVal = cur / d;
+          snap('record', `<strong>${cur} ÷ ${d} = ${nextVal}</strong> — record prime factor <strong>${d}</strong>.`, { d });
+          cur = nextVal;
+        } else {
+          if (skippedStart === null) skippedStart = d;
+          skippedEnd = d;
+          d++;
+        }
+      }
+      flushSkipped();
+    }
+
+    rows.push({ div: '·', num: 1, final: true });
+    const doneSummary = formatExpSummary(factors);
+    snap('returnRes', `Reached <strong>1</strong>! Done: <strong>${n} = ${doneSummary.expStr}</strong> (${checks} modulo check${checks === 1 ? '' : 's'}).`, {
+      done: true
+    });
+
+    return steps;
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Complexity Race Benchmark Runner
      ------------------------------------------------------------------------ */
   function runComplexityRace(N) {
     // 1. Brute Force O(N^2) — cap actual tight loop at N<=15000 for snappy UI, exact formula above
@@ -710,6 +851,7 @@
     buildSpfSteps,
     computeFullSpf,
     traceSpfFactorization,
+    buildLadderSteps,
     runComplexityRace
   };
 })(window);

@@ -6,7 +6,7 @@
 
   const PrimeLab = (global.PrimeLab = global.PrimeLab || {});
   const THEME_KEY = 'primelab-theme';
-  const TABS = ['whiteboard', 'dryrun', 'divisors', 'spf', 'insights'];
+  const TABS = ['whiteboard', 'dryrun', 'divisors', 'ladder', 'spf', 'insights'];
   let activeTab = 'whiteboard';
 
   function applyTheme(theme) {
@@ -30,6 +30,7 @@
     if (tabId !== 'whiteboard' && PrimeLab.SieveView) PrimeLab.SieveView.stop();
     if (tabId !== 'dryrun' && PrimeLab.DryRunView) PrimeLab.DryRunView.stop();
     if (tabId !== 'divisors' && PrimeLab.DivisorsView) PrimeLab.DivisorsView.stop();
+    if (tabId !== 'ladder' && PrimeLab.LadderView) PrimeLab.LadderView.stop();
     if (tabId !== 'spf' && PrimeLab.SpfView) PrimeLab.SpfView.stop();
 
     document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -65,6 +66,7 @@
     PrimeLab.SieveView.init();
     PrimeLab.DryRunView.init();
     PrimeLab.DivisorsView.init();
+    PrimeLab.LadderView.init();
     PrimeLab.SpfView.init();
     PrimeLab.InsightsView.init();
 
@@ -107,8 +109,9 @@
       if (e.key === '1') return switchTab('whiteboard');
       if (e.key === '2') return switchTab('dryrun');
       if (e.key === '3') return switchTab('divisors');
-      if (e.key === '4') return switchTab('spf');
-      if (e.key === '5') return switchTab('insights');
+      if (e.key === '4') return switchTab('ladder');
+      if (e.key === '5') return switchTab('spf');
+      if (e.key === '6') return switchTab('insights');
       if (e.key.toLowerCase() === 't') {
         const cur = document.documentElement.getAttribute('data-theme');
         return applyTheme(cur === 'dark' ? 'light' : 'dark');
@@ -124,6 +127,9 @@
         } else if (activeTab === 'divisors') {
           if (e.key === ' ') e.preventDefault();
           PrimeLab.DivisorsView.handleKey(e.key);
+        } else if (activeTab === 'ladder') {
+          if (e.key === ' ') e.preventDefault();
+          PrimeLab.LadderView.handleKey(e.key);
         } else if (activeTab === 'spf') {
           if (e.key === ' ') e.preventDefault();
           PrimeLab.SpfView.handleKey(e.key);

@@ -23,19 +23,24 @@ Original Sieve deployment: [sievevisualizer.vercel.app](https://sievevisualizer.
    - Live nested loop trace (`O(N log N)` harmonic jumps) showing divisor counts and divisor histories for `1..N`.
    - Highlights numbers ending with `count == 2` as **PRIME** to bridge divisor counting to the Sieve.
 
-4. **Smallest Prime Factor (SPF) & `O(log N)` Factorization (`4`)**
+4. **Prime Factorization Division Ladder (`4`)**
+   - Ruled whiteboard Division Ladder animating `n = 48` (or any custom `n` from `2` to `10,000`, including prime `97`).
+   - Compare **`O(√n)` (`d*d ≤ n`)** vs **`O(n)` (`while n > 1`)** across **Java**, **Python**, **C++**, and **JavaScript**.
+   - Live expanded product (`2 × 2 × 2 × 2 × 3`), exponential notation (`2⁴ × 3¹`), and automatic **Divisor Count Bridge** (`τ(48) = (4+1)×(1+1) = 10`).
+
+5. **Smallest Prime Factor (SPF) & `O(log N)` Factorization (`5`)**
    - Multi-language dry run (**Java**, **Python**, **C++**, **JavaScript**) of `smallestPrimeFactor(N)` showing the `if (spf[j] == j)` guard that prevents larger primes from overwriting smaller prime factors.
    - Customizable `N` (`10`, `12`, `16`, `20`, `24`) and interactive **`O(log N)` Prime Factorization Explorer**—click any number `x` to trace its division chain `x ÷ spf[x]`.
 
-5. **Why It Works & Complexity Race (`5`)**
+6. **Proofs & Complexity Race (`6`)**
    - **Proof 1 (`√N` bound):** Interactive factor-pair symmetry explorer showing why every composite `M` has a factor `≤ √M`.
    - **Proof 2 (`i²` start):** Interactive grid revealing which smaller primes already crossed out `2i, 3i, ..., (i-1)i`.
    - **Live Complexity Race:** Runs Brute Force `O(N²)`, Trial Division `O(N√N)`, Naive Sieve `O(N log N)`, and Sieve of Eratosthenes `O(N log log N)` up to `N = 25,000` with operation counts, execution times, and log-scale growth chart.
    - **Concept Check:** Quick 4-question self-check with explanations covering `√N`, `i²`, harmonic divisor complexity, and SPF guards.
 
-6. **Dual Themes & Shortcuts**
+7. **Dual Themes & Shortcuts**
    - Toggle anytime between **Whiteboard (Light)** and **Code Lab (Dark)** (`T` key).
-   - Keyboard shortcuts: `Space` (Play/Pause), `←`/`→` (Step), `R` (Reset), `1–5` (Tabs), `?` (Help).
+   - Keyboard shortcuts: `Space` (Play/Pause), `←`/`→` (Step), `R` (Reset), `1–6` (Tabs), `?` (Help).
 
 ## Project Structure
 
@@ -50,6 +55,7 @@ Original Sieve deployment: [sievevisualizer.vercel.app](https://sievevisualizer.
 │   ├── sieve-board.css         # Whiteboard & grid sieve styles
 │   ├── dry-run.css             # Multi-language dry run debugger styles
 │   ├── divisors.css            # Count Divisors array & prime bridge styles
+│   ├── ladder.css              # Division Ladder ruled whiteboard & exponent styles
 │   ├── spf.css                 # Smallest Prime Factor & O(log N) chain styles
 │   └── insights.css            # Proofs, live race lanes, SVG chart, quiz styles
 ├── js/
@@ -58,6 +64,7 @@ Original Sieve deployment: [sievevisualizer.vercel.app](https://sievevisualizer.
 │   ├── sieve-view.js           # Whiteboard Sieve Studio controller
 │   ├── dryrun-view.js          # Code Dry Run Lab controller
 │   ├── divisors-view.js        # Count Divisors controller
+│   ├── ladder-view.js          # Division Ladder controller
 │   ├── spf-view.js             # Smallest Prime Factor & O(log N) explorer controller
 │   ├── insights-view.js        # Mathematical proofs, race & quiz controller
 │   └── app.js                  # Tabs, theme persistence, keyboard shortcuts
@@ -65,6 +72,7 @@ Original Sieve deployment: [sievevisualizer.vercel.app](https://sievevisualizer.
     ├── sieve_visualizer.html   # Original 0–37 whiteboard HTML
     ├── DRY RUN_PRIME.html      # Original n=10 Java dry run HTML
     ├── Count Divisors.html     # Original 1–12 Count Divisors HTML
+    ├── Prime Factorization Division Ladder.html # Original n=48 Division Ladder HTML
     └── Smallest Prime Factor (SPF).html # Original N=10 SPF dry run HTML
 ```
 

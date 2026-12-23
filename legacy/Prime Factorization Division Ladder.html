@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prime Factorization Ladder — n = 48</title>
+  <style>
+    :root {
+      --bg: #fdfdfb;
+      --line: #e4e6e1;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --div: #2563eb;
+      --res: #16a34a;
+      --hl: #fef08a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--bg) 0px,
+        var(--bg) 47px,
+        var(--line) 48px
+      );
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px 36px;
+      gap: 20px;
+    }
+
+    .header {
+      text-align: center;
+      background: rgba(253, 253, 251, 0.94);
+      padding: 12px 26px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .header h1 { font-size: 1.4rem; font-weight: 800; }
+    .header .hl { background: var(--hl); padding: 2px 8px; border-radius: 6px; }
+    .status { margin-top: 6px; font-size: 1rem; color: var(--muted); font-weight: 600; min-height: 24px; }
+    .status strong { color: var(--ink); }
+
+    .stage {
+      display: flex;
+      gap: 56px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 28px 44px;
+      border-radius: 18px;
+      border: 1.5px solid #cbd5e1;
+      min-width: 560px;
+    }
+
+    .ladder {
+      display: flex;
+      flex-direction: column;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 1.65rem;
+      font-weight: 800;
+    }
+
+    .l-row {
+      display: flex;
+      align-items: center;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .l-div {
+      width: 58px;
+      text-align: right;
+      padding-right: 14px;
+      color: var(--div);
+      border-right: 3px solid var(--ink);
+    }
+
+    .l-num {
+      width: 78px;
+      padding: 6px 0 6px 14px;
+      color: var(--ink);
+      border-bottom: 2.5px solid var(--ink);
+    }
+
+    .l-row.final .l-div { color: transparent; }
+    .l-row.final .l-num { border-bottom: none; color: var(--res); }
+
+    .result-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      min-width: 240px;
+    }
+
+    .eq-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .factor-chip {
+      background: #dbeafe;
+      color: var(--div);
+      padding: 2px 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      animation: pop 0.22s ease;
+    }
+
+    .exp-box {
+      font-size: 1.6rem;
+      color: var(--res);
+      font-family: monospace;
+      min-height: 36px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    button {
+      border: none;
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    button.sec { background: #e2e8f0; color: var(--ink); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1><span class="hl">Prime Factorization:</span> Division Ladder (<code>n = 48</code>)</h1>
+    <div class="status" id="status">Press <strong>Step →</strong> or <strong>Play</strong> to factorize 48!</div>
+  </div>
+
+  <div class="stage">
+    <div class="ladder" id="ladder"></div>
+    <div class="result-panel">
+      <div>Factors found:</div>
+      <div class="eq-line" id="eqLine"><span style="color:#94a3b8;font-size:1rem;">48 = ...</span></div>
+      <div class="exp-box" id="expBox"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="playBtn">▶ Play</button>
+    <button id="stepBtn" class="sec">Step →</button>
+    <button id="resetBtn" class="sec">Reset</button>
+  </div>
+
+  <script>
+    const START_N = 48;
+    const ladder = document.getElementById('ladder');
+    const eqLine = document.getElementById('eqLine');
+    const expBox = document.getElementById('expBox');
+    const status = document.getElementById('status');
+    const playBtn = document.getElementById('playBtn');
+    const stepBtn = document.getElementById('stepBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let steps = [];
+    let idx = 0;
+    let timer = null;
+
+    function buildSteps(n) {
+      const s = [];
+      let cur = n;
+      let d = 2;
+      const factors = [];
+
+      while (cur > 1) {
+        if (cur % d === 0) {
+          factors.push(d);
+          s.push({
+            div: d,
+            num: cur,
+            next: cur / d,
+            factors: [...factors],
+            msg: `<strong>${cur} ÷ ${d} = ${cur / d}</strong> — record prime factor <strong>${d}</strong>.`
+          });
+          cur = cur / d;
+        } else {
+          d++;
+        }
+      }
+
+      const counts = {};
+      factors.forEach(f => counts[f] = (counts[f] || 0) + 1);
+      const expStr = Object.entries(counts).map(([b, e]) => `${b}^${e}`).join(' × ');
+
+      s.push({
+        final: true,
+        num: 1,
+        factors: [...factors],
+        expStr,
+        msg: `Reached <strong>1</strong>! Done: <strong>${n} = ${expStr}</strong>`
+      });
+
+      return s;
+    }
+
+    function step() {
+      if (idx >= steps.length) {
+        stop();
+        return;
+      }
+      const st = steps[idx++];
+      status.innerHTML = st.msg;
+
+      const row = document.createElement('div');
+      row.className = 'l-row' + (st.final ? ' final' : '');
+      row.innerHTML = `
+        <div class="l-div">${st.final ? '·' : st.div}</div>
+        <div class="l-num">${st.num}</div>
+      `;
+      ladder.appendChild(row);
+
+      eqLine.innerHTML = `<span>${START_N} =</span>` +
+        st.factors.map(f => `<span class="factor-chip">${f}</span>`).join('<span>×</span>');
+
+      if (st.final) {
+        expBox.textContent = `= ${st.expStr}`;
+        stop();
+      }
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      playBtn.textContent = '▶ Play';
+    }
+
+    function play() {
+      if (timer) {
+        stop();
+        return;
+      }
+      if (idx >= steps.length) reset();
+      playBtn.textContent = '⏸ Pause';
+      step();
+      timer = setInterval(step, 850);
+    }
+
+    function reset() {
+      stop();
+      steps = buildSteps(START_N);
+      idx = 0;
+      ladder.innerHTML = '';
+      eqLine.innerHTML = `<span style="color:#94a3b8;font-size:1rem;">${START_N} = ...</span>`;
+      expBox.textContent = '';
+      status.innerHTML = `Press <strong>Step →</strong> or <strong>Play</strong> to factorize ${START_N}!`;
+    }
+
+    playBtn.addEventListener('click', play);
+    stepBtn.addEventListener('click', () => { stop(); step(); });
+    resetBtn.addEventListener('click', reset);
+
+    reset();
+  </script>
+</body>
+</html>
