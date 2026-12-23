@@ -1,396 +1,525 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sieve of Eratosthenes Visualizer (0–37)</title>
-  <style>
-    :root {
-      --bg: #fdfdfb;
-      --line: #e4e6e1;
-      --ink: #1e293b;
-      --muted: #64748b;
-      --prime: #a3e635;       /* Whiteboard green */
-      --prime-glow: #bef264;
-      --not-prime: #f87171;   /* Whiteboard red */
-      --current: #ef4444;
-      --accent: #0f172a;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: repeating-linear-gradient(
-        to bottom,
-        var(--bg) 0px,
-        var(--bg) 47px,
-        var(--line) 48px
-      );
-      color: var(--ink);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 28px 20px 40px;
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 22px;
-      background: rgba(253, 253, 251, 0.92);
-      padding: 12px 24px;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-    }
-
-    .assumption {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .assumption span {
-      background: #fef08a;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .status-bar {
-      margin-top: 8px;
-      font-size: 1.05rem;
-      color: var(--muted);
-      font-weight: 600;
-      min-height: 26px;
-    }
-
-    .status-bar strong { color: var(--ink); }
-
-    /* Column-major layout matching whiteboard: 0-8, 9-17, 18-26, 27-35, 36-37 */
-    .board {
-      display: grid;
-      grid-template-rows: repeat(9, 48px);
-      grid-auto-flow: column;
-      column-gap: 44px;
-      padding: 16px 36px;
-      background: rgba(255, 255, 255, 0.55);
-      border-radius: 16px;
-    }
-
-    .cell {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 112px;
-      font-size: 1.45rem;
-      font-weight: 700;
-      position: relative;
-      transition: transform 0.2s ease, opacity 0.25s ease;
-    }
-
-    .pointer {
-      width: 22px;
-      font-size: 1.4rem;
-      color: var(--current);
-      font-weight: 900;
-      opacity: 0;
-      transform: translateX(-6px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .cell.is-current .pointer {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    .cell.is-current {
-      transform: scale(1.08);
-    }
-
-    .num {
-      width: 34px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      position: relative;
-    }
-
-    .cell.is-crossed .num::after {
-      content: "";
-      position: absolute;
-      left: 2px;
-      right: -2px;
-      top: 50%;
-      height: 3px;
-      background: #2563eb;
-      transform: rotate(-16deg);
-      border-radius: 2px;
-    }
-
-    .dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--prime);
-      opacity: 0.85;
-      box-shadow: 0 0 0 0 rgba(163, 230, 53, 0);
-      transition: background 0.3s ease, transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .cell.is-not-prime .dot {
-      background: var(--not-prime);
-      opacity: 0.9;
-    }
-
-    .cell.is-just-marked .dot {
-      transform: scale(1.35);
-      box-shadow: 0 0 0 6px rgba(248, 113, 113, 0.35);
-    }
-
-    .cell.is-confirmed-prime .dot {
-      background: #22c55e;
-      opacity: 1;
-    }
-
-    .cell.is-current .dot {
-      box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.35);
-    }
-
-    .controls {
-      margin-top: 24px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.92);
-      padding: 10px 16px;
-      border-radius: 999px;
-      border: 1.5px solid #cbd5e1;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-    }
-
-    button {
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.95rem;
-      padding: 8px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    button:hover { opacity: 0.9; transform: translateY(-1px); }
-    button:active { transform: translateY(0); }
-    button.secondary { background: #e2e8f0; color: var(--ink); }
-
-    .speed-label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: 6px;
-    }
-
-    .legend {
-      margin-top: 16px;
-      display: flex;
-      gap: 20px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .legend-item { display: flex; align-items: center; gap: 6px; }
-    .legend-dot { width: 14px; height: 14px; border-radius: 50%; }
-  </style>
+  <title>PrimeLab — Sieve of Eratosthenes &amp; Divisors Studio</title>
+  <meta name="description" content="Interactive classroom whiteboard, live multi-language code dry run, divisor counter, mathematical proofs, and complexity race for Prime Numbers &amp; the Sieve of Eratosthenes." />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('primelab-theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/sieve-board.css" />
+  <link rel="stylesheet" href="css/dry-run.css" />
+  <link rel="stylesheet" href="css/divisors.css" />
+  <link rel="stylesheet" href="css/insights.css" />
 </head>
 <body>
+  <!-- Sticky Navigation Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="#whiteboard" class="brand" aria-label="PrimeLab Home">
+        <div class="brand-mark">ℙ</div>
+        <div class="brand-text">
+          <h1>PrimeLab Studio</h1>
+          <span>Sieve of Eratosthenes · Class 15 Maths &amp; DSA</span>
+        </div>
+      </a>
 
-  <div class="header">
-    <div class="assumption"><span>Assumption:</span> Initially every number is prime.</div>
-    <div class="status-bar" id="status">Press <strong>Play</strong> or <strong>Step</strong> to start the Sieve of Eratosthenes</div>
+      <nav class="tab-bar" role="tablist" aria-label="Visualizer Modes">
+        <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="whiteboard">
+          Whiteboard Sieve <span class="tab-kbd">1</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="dryrun">
+          Code Dry Run <span class="tab-kbd">2</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="divisors">
+          Count Divisors <span class="tab-kbd">3</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="insights">
+          Why It Works &amp; Race <span class="tab-kbd">4</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggleBtn" type="button">🌙 Code Lab</button>
+        <button class="icon-btn" id="shortcutsBtn" type="button" title="Keyboard shortcuts (?)">?</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ====================================================================
+         TAB 1: UNIFIED WHITEBOARD SIEVE STUDIO
+         ==================================================================== -->
+    <section class="view-panel is-active" id="view-whiteboard" aria-label="Whiteboard Sieve Studio">
+      <div class="card sieve-toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Limit N</span>
+          <div class="pill-group" id="wbNPresets">
+            <button class="pill-btn is-active" data-n="37" type="button">37 (Classic)</button>
+            <button class="pill-btn" data-n="50" type="button">50</button>
+            <button class="pill-btn" data-n="100" type="button">100</button>
+            <button class="pill-btn" data-n="120" type="button">120</button>
+            <button class="pill-btn" data-n="200" type="button">200</button>
+          </div>
+          <input class="n-input" id="wbNInput" type="number" min="10" max="200" value="37" aria-label="Custom limit N" />
+        </div>
+
+        <div class="toolbar-group">
+          <span class="toolbar-label">Layout</span>
+          <div class="pill-group" id="wbLayoutToggle">
+            <button class="pill-btn is-active" data-layout="columns" type="button">Whiteboard</button>
+            <button class="pill-btn" data-layout="grid" type="button">10× Grid</button>
+          </div>
+
+          <span class="toolbar-label" style="margin-left:4px;">Start At</span>
+          <div class="pill-group" id="wbModeToggle">
+            <button class="pill-btn is-active" data-mode="optimal" type="button">i² (Optimal)</button>
+            <button class="pill-btn" data-mode="naive" type="button">2i (Naive)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="narration-box" id="wbNarration">
+        Initial Assumption: All numbers start green (assumed prime).
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Pointer (p)</span>
+          <span class="kpi-value" id="wbKpiCurrent" style="color:var(--ptr-i);">—</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Stop Threshold</span>
+          <span class="kpi-value" id="wbKpiLimit">⌊√37⌋ = 6</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Confirmed Primes π(N)</span>
+          <span class="kpi-value" id="wbKpiPrimes" style="color:var(--prime-ok);">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Operations</span>
+          <span class="kpi-value" id="wbKpiOps">0</span>
+        </div>
+      </div>
+
+      <div class="sieve-workspace">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="board-stage">
+            <div class="board-assumption">
+              <span class="tag">Assumption:</span> Initially every number is prime.
+            </div>
+            <div class="sieve-board layout-columns" id="wbBoard"></div>
+          </div>
+
+          <div class="card" style="padding:12px 16px;">
+            <div class="card-title">
+              <span>Prime Marker Filter (Click to isolate multiples of p)</span>
+              <span>Color-Coded Crossings</span>
+            </div>
+            <div class="prime-filter-bar" id="wbPrimeFilters"></div>
+          </div>
+        </div>
+
+        <aside class="inspector-stack">
+          <div class="card">
+            <div class="card-title"><span>Legend</span></div>
+            <div class="legend-list">
+              <div class="legend-item"><span class="legend-dot" style="background:var(--prime-init)"></span>Initially Prime</div>
+              <div class="legend-item"><span class="legend-dot" style="background:var(--prime-ok)"></span>Confirmed Prime</div>
+              <div class="legend-item"><span class="legend-dot" style="background:var(--not-prime)"></span>Not Prime</div>
+              <div class="legend-item"><span class="legend-dot" style="background:var(--ptr-j)"></span>i² Start Target</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Number Inspector</span>
+              <span>Click any cell</span>
+            </div>
+            <div id="wbInspector"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Primes Found</span>
+              <span>Click pill to locate</span>
+            </div>
+            <div class="primes-output-wrap" id="wbPrimesOut"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="transport-bar">
+        <div class="transport-scrubber">
+          <span class="step-badge" id="wbStepBadge">Step 0 / 0</span>
+          <input type="range" id="wbScrubber" min="0" max="0" value="0" aria-label="Sieve step scrubber" />
+        </div>
+        <div class="transport-row">
+          <div class="transport-btns">
+            <button class="btn btn-secondary" id="wbResetBtn" type="button">⏮ Reset</button>
+            <button class="btn btn-secondary" id="wbBackBtn" type="button">◀ Back</button>
+            <button class="btn btn-primary" id="wbPlayBtn" type="button">▶ Play</button>
+            <button class="btn btn-secondary" id="wbStepBtn" type="button">Step ▶</button>
+            <button class="btn btn-secondary" id="wbEndBtn" type="button">Skip ⏭</button>
+          </div>
+          <label class="speed-control">
+            Speed <span id="wbSpeedVal" class="mono">0.8×</span>
+            <input type="range" id="wbSpeed" min="120" max="1200" step="60" value="540" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: UPGRADED LIVE CODE DRY RUN LAB
+         ==================================================================== -->
+    <section class="view-panel" id="view-dryrun" aria-label="Live Code Dry Run Lab">
+      <div class="card dryrun-toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Language</span>
+          <div class="pill-group" id="drLangTabs">
+            <button class="pill-btn is-active" data-lang="java" type="button">Java</button>
+            <button class="pill-btn" data-lang="python" type="button">Python</button>
+            <button class="pill-btn" data-lang="cpp" type="button">C++</button>
+            <button class="pill-btn" data-lang="js" type="button">JavaScript</button>
+          </div>
+
+          <span class="toolbar-label" style="margin-left:6px;">Variant</span>
+          <div class="pill-group" id="drVariantToggle">
+            <button class="pill-btn is-active" data-variant="optimal" type="button">i*i ≤ n, j = i*i</button>
+            <button class="pill-btn" data-variant="naive" type="button">i ≤ n, j = 2*i</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="toolbar-label">Input n</span>
+          <button class="btn btn-secondary btn-sm" id="drNMinus" type="button" aria-label="Decrease n">−</button>
+          <div class="pill-group" id="drNPresets">
+            <button class="pill-btn is-active" data-n="10" type="button">10</button>
+            <button class="pill-btn" data-n="15" type="button">15</button>
+            <button class="pill-btn" data-n="20" type="button">20</button>
+            <button class="pill-btn" data-n="30" type="button">30</button>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="drNPlus" type="button" aria-label="Increase n">+</button>
+        </div>
+      </div>
+
+      <div class="dryrun-layout">
+        <!-- Left: Code Panel -->
+        <div class="card">
+          <div class="card-title">
+            <span id="drCodeHeader">Java Code</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="step-badge" id="drNBadge">n = 10</span>
+              <button class="btn btn-ghost btn-sm" id="drCopyBtn" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="code-box" id="drCodeBox"></div>
+          <div>
+            <div class="toolbar-label" style="margin-bottom:6px;">Jump to Phase</div>
+            <div class="milestone-strip" id="drMilestones"></div>
+          </div>
+          <div class="badge-row">
+            <div class="complexity-pill">Time: <span id="drTimeBadge">O(N log log N)</span></div>
+            <div class="complexity-pill">Space: <span>O(N)</span></div>
+          </div>
+        </div>
+
+        <!-- Right: Execution State -->
+        <div class="card">
+          <div class="card-title">
+            <span>Live Step Narration</span>
+            <span>Synced with Active Line</span>
+          </div>
+          <div class="narration-box" id="drNarration"></div>
+
+          <div class="watch-metrics">
+            <div class="watch-box">
+              <div class="label">Pointer i</div>
+              <div class="val" id="drValI" style="color:var(--ptr-i);">—</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Pointer j</div>
+              <div class="val" id="drValJ" style="color:var(--ptr-j);">—</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Condition</div>
+              <div class="val" id="drValCond" style="font-size:0.86rem;">—</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Ops</div>
+              <div class="val" id="drValOps">0</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-title" style="margin-bottom:6px;">
+              <span id="drArrayTitle">boolean[] isPrime (size n + 1 = 11)</span>
+              <span>T = Prime · F = Not Prime</span>
+            </div>
+            <div class="dryrun-array-wrap" id="drArrayWrap"></div>
+          </div>
+
+          <div>
+            <div class="card-title" style="margin-bottom:6px;">
+              <span id="drListTitle">ArrayList&lt;Integer&gt; prime</span>
+              <span id="drListSize">size = 0</span>
+            </div>
+            <div class="output-list-box" id="drListBox">
+              <span class="output-empty">[ ] (empty)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="transport-bar">
+        <div class="transport-scrubber">
+          <span class="step-badge" id="drStepBadge">Step 0 / 0</span>
+          <input type="range" id="drScrubber" min="0" max="0" value="0" aria-label="Dry run step scrubber" />
+        </div>
+        <div class="transport-row">
+          <div class="transport-btns">
+            <button class="btn btn-secondary" id="drResetBtn" type="button">⏮ Reset</button>
+            <button class="btn btn-secondary" id="drBackBtn" type="button">◀ Back</button>
+            <button class="btn btn-primary" id="drPlayBtn" type="button">▶ Play</button>
+            <button class="btn btn-secondary" id="drStepBtn" type="button">Step ▶</button>
+            <button class="btn btn-secondary" id="drEndBtn" type="button">Skip ⏭</button>
+          </div>
+          <label class="speed-control">
+            Speed <span id="drSpeedVal" class="mono">1.0×</span>
+            <input type="range" id="drSpeed" min="300" max="1550" step="50" value="900" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: COUNT DIVISORS (1..N) — HARMONIC O(N log N) COMPANION
+         ==================================================================== -->
+    <section class="view-panel" id="view-divisors" aria-label="Count Divisors Visualizer">
+      <div class="card dryrun-toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Language</span>
+          <div class="pill-group" id="dvLangTabs">
+            <button class="pill-btn is-active" data-lang="java" type="button">Java</button>
+            <button class="pill-btn" data-lang="python" type="button">Python</button>
+            <button class="pill-btn" data-lang="cpp" type="button">C++</button>
+            <button class="pill-btn" data-lang="js" type="button">JavaScript</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="toolbar-label">Range 1..N</span>
+          <div class="pill-group" id="dvNPresets">
+            <button class="pill-btn is-active" data-n="12" type="button">12 (Class)</button>
+            <button class="pill-btn" data-n="16" type="button">16</button>
+            <button class="pill-btn" data-n="20" type="button">20</button>
+            <button class="pill-btn" data-n="24" type="button">24</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dryrun-layout">
+        <div class="card">
+          <div class="card-title">
+            <span id="dvCodeHeader">Java Code</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="step-badge" id="dvNBadge">N = 12</span>
+              <button class="btn btn-ghost btn-sm" id="dvCopyBtn" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="code-box" id="dvCodeBox"></div>
+          <div class="bridge-callout">
+            <strong>Prime Connection:</strong> Every divisor <code>i</code> adds <code>+1</code> to its multiples. At the end, every number with <strong>count == 2</strong> is a <strong>Prime Number</strong>!
+          </div>
+          <div class="badge-row">
+            <div class="complexity-pill">Time: <span>O(N log N)</span></div>
+            <div class="complexity-pill">Space: <span>O(N)</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Live Execution</span>
+            <span>Harmonic Multiple Jumps</span>
+          </div>
+          <div class="narration-box" id="dvNarration"></div>
+
+          <div class="watch-metrics">
+            <div class="watch-box">
+              <div class="label">Divisor (i)</div>
+              <div class="val" id="dvValI" style="color:var(--ptr-i);">—</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Multiple (j)</div>
+              <div class="val" id="dvValJ" style="color:var(--ptr-j);">—</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Step Jump</div>
+              <div class="val" id="dvValJump">—</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Total Hits</div>
+              <div class="val" id="dvValHits">0</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-title" style="margin-bottom:8px;">
+              <span id="dvArrayTitle">int[] count (indices 1..12)</span>
+              <span>Live Divisor History</span>
+            </div>
+            <div class="divisors-grid" id="dvArrayWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="transport-bar">
+        <div class="transport-scrubber">
+          <span class="step-badge" id="dvStepBadge">Step 0 / 0</span>
+          <input type="range" id="dvScrubber" min="0" max="0" value="0" aria-label="Divisors step scrubber" />
+        </div>
+        <div class="transport-row">
+          <div class="transport-btns">
+            <button class="btn btn-secondary" id="dvResetBtn" type="button">⏮ Reset</button>
+            <button class="btn btn-secondary" id="dvBackBtn" type="button">◀ Back</button>
+            <button class="btn btn-primary" id="dvPlayBtn" type="button">▶ Play</button>
+            <button class="btn btn-secondary" id="dvStepBtn" type="button">Step ▶</button>
+            <button class="btn btn-secondary" id="dvNextIBtn" type="button">Next i ⏭</button>
+            <button class="btn btn-secondary" id="dvEndBtn" type="button">Skip ⏭</button>
+          </div>
+          <label class="speed-control">
+            Speed <span id="dvSpeedVal" class="mono">1.0×</span>
+            <input type="range" id="dvSpeed" min="150" max="1200" step="50" value="680" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: WHY IT WORKS & COMPLEXITY RACE
+         ==================================================================== -->
+    <section class="view-panel" id="view-insights" aria-label="Algorithm Insights and Complexity Race">
+      <div class="insights-grid">
+        <!-- Proof 1: Why stop at sqrt(N) -->
+        <div class="card">
+          <div class="card-title">
+            <span>Proof 1 · Why Stop Outer Loop at √N?</span>
+            <span>i * i ≤ N</span>
+          </div>
+          <p class="proof-subtitle" id="sqrtProofSummary"></p>
+          <div class="toolbar-group">
+            <div class="pill-group" id="sqrtPresets">
+              <button class="pill-btn" data-m="24" type="button">24</button>
+              <button class="pill-btn" data-m="35" type="button">35</button>
+              <button class="pill-btn is-active" data-m="36" type="button">36</button>
+              <button class="pill-btn" data-m="48" type="button">48</button>
+              <button class="pill-btn" data-m="100" type="button">100</button>
+            </div>
+            <input class="n-input" id="sqrtInput" type="number" min="4" max="200" value="36" aria-label="Composite M for sqrt proof" />
+          </div>
+          <div class="factor-pairs-list" id="sqrtProofPairs"></div>
+        </div>
+
+        <!-- Proof 2: Why start inner loop at i^2 -->
+        <div class="card">
+          <div class="card-title">
+            <span>Proof 2 · Why Start Inner Loop at i²?</span>
+            <span>j = i * i</span>
+          </div>
+          <p class="proof-subtitle" id="i2ProofSummary"></p>
+          <div class="toolbar-group">
+            <span class="toolbar-label">Pick Prime i</span>
+            <div class="pill-group" id="i2PrimeTabs">
+              <button class="pill-btn" data-p="2" type="button">i = 2</button>
+              <button class="pill-btn" data-p="3" type="button">i = 3</button>
+              <button class="pill-btn is-active" data-p="5" type="button">i = 5</button>
+              <button class="pill-btn" data-p="7" type="button">i = 7</button>
+              <button class="pill-btn" data-p="11" type="button">i = 11</button>
+            </div>
+          </div>
+          <div class="i2-grid" id="i2ProofGrid"></div>
+        </div>
+      </div>
+
+      <!-- Complexity Race Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>Live Algorithm Complexity Race · Brute Force vs Trial Division vs Sieve</span>
+          <span>Real Browser Execution + Operation Counts</span>
+        </div>
+        <div class="race-controls">
+          <div class="toolbar-group">
+            <span class="toolbar-label">Benchmark N</span>
+            <div class="pill-group" id="raceNPresets">
+              <button class="pill-btn" data-n="100" type="button">100</button>
+              <button class="pill-btn" data-n="1000" type="button">1,000</button>
+              <button class="pill-btn" data-n="5000" type="button">5,000</button>
+              <button class="pill-btn is-active" data-n="10000" type="button">10,000</button>
+              <button class="pill-btn" data-n="25000" type="button">25,000</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="runRaceBtn" type="button">▶ Re-Run Race</button>
+        </div>
+        <div class="narration-box" id="raceSummary"></div>
+        <div class="insights-grid" style="align-items:center;">
+          <div class="race-lanes" id="raceLanes"></div>
+          <div class="race-chart-wrap">
+            <svg class="race-chart-svg" id="raceChartSvg" viewBox="0 0 620 224" role="img" aria-label="Asymptotic complexity comparison chart"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Knowledge Check -->
+      <div class="card">
+        <div class="card-title">
+          <span>Quick Concept Check</span>
+          <button class="btn btn-ghost btn-sm" id="resetQuizBtn" type="button">Reset Questions</button>
+        </div>
+        <div class="quiz-grid" id="quizContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    PrimeLab Studio · Class 15 Prime Numbers &amp; Sieve of Eratosthenes ·
+    <a href="https://github.com/Yahoshuva138/sieve_visualizer" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+  </footer>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="modal-backdrop" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+    <div class="modal-card">
+      <div class="card-title">
+        <span id="shortcutsTitle">Keyboard Shortcuts</span>
+        <button class="btn btn-ghost btn-sm" id="closeShortcutsBtn" type="button">Close</button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-row"><span>Play / Pause active visualizer</span><kbd>Space</kbd></div>
+        <div class="shortcut-row"><span>Step forward / backward</span><span><kbd>→</kbd> / <kbd>←</kbd></span></div>
+        <div class="shortcut-row"><span>Reset current visualizer</span><kbd>R</kbd></div>
+        <div class="shortcut-row"><span>Switch tabs 1–4</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+        <div class="shortcut-row"><span>Toggle Whiteboard / Code Lab theme</span><kbd>T</kbd></div>
+      </div>
+    </div>
   </div>
 
-  <div class="board" id="board"></div>
-
-  <div class="legend">
-    <div class="legend-item"><span class="legend-dot" style="background:#a3e635"></span> Initially Prime</div>
-    <div class="legend-item"><span class="legend-dot" style="background:#22c55e"></span> Confirmed Prime</div>
-    <div class="legend-item"><span class="legend-dot" style="background:#f87171"></span> Not Prime</div>
-  </div>
-
-  <div class="controls">
-    <button id="playBtn">▶ Play</button>
-    <button id="stepBtn" class="secondary">Step</button>
-    <button id="resetBtn" class="secondary">Reset</button>
-    <label class="speed-label">
-      Speed
-      <input type="range" id="speed" min="120" max="1200" step="60" value="540" />
-    </label>
-  </div>
-
-  <script>
-    const N = 37;
-    const boardEl = document.getElementById('board');
-    const statusEl = document.getElementById('status');
-    const playBtn = document.getElementById('playBtn');
-    const stepBtn = document.getElementById('stepBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const speedInput = document.getElementById('speed');
-
-    let cells = [];
-    let steps = [];
-    let stepIndex = 0;
-    let timer = null;
-
-    function buildBoard() {
-      boardEl.innerHTML = '';
-      cells = [];
-      for (let i = 0; i <= N; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'cell';
-        cell.innerHTML = `
-          <span class="pointer">→</span>
-          <span class="num">${i}</span>
-          <span class="dot"></span>
-        `;
-        boardEl.appendChild(cell);
-        cells.push(cell);
-      }
-    }
-
-    function generateSteps() {
-      const s = [];
-      const isPrime = Array(N + 1).fill(true);
-      isPrime[0] = false;
-      isPrime[1] = false;
-
-      s.push({
-        type: 'markBase',
-        msg: '<strong>0 and 1</strong> are not prime — mark them red.'
-      });
-
-      for (let p = 2; p <= N; p++) {
-        s.push({
-          type: 'focus',
-          p,
-          msg: `Checking <strong>${p}</strong>...`
-        });
-
-        if (isPrime[p]) {
-          s.push({
-            type: 'confirmPrime',
-            p,
-            msg: `<strong>${p}</strong> is prime! Marking all multiples of <strong>${p}</strong>.`
-          });
-
-          if (p * p <= N) {
-            for (let m = p * p; m <= N; m += p) {
-              if (isPrime[m]) {
-                isPrime[m] = false;
-                s.push({
-                  type: 'markMultiple',
-                  p,
-                  m,
-                  msg: `<strong>${m}</strong> is a multiple of ${p} → mark red.`
-                });
-              }
-            }
-          }
-        } else {
-          s.push({
-            type: 'skip',
-            p,
-            msg: `<strong>${p}</strong> is already marked red — skip it.`
-          });
-        }
-      }
-
-      const primes = [];
-      for (let i = 2; i <= N; i++) if (isPrime[i]) primes.push(i);
-      s.push({
-        type: 'done',
-        msg: `Done! Primes ≤ ${N}: <strong>${primes.join(', ')}</strong>`
-      });
-
-      return s;
-    }
-
-    function clearHighlights() {
-      cells.forEach(c => {
-        c.classList.remove('is-current', 'is-just-marked');
-      });
-    }
-
-    function applyStep() {
-      if (stepIndex >= steps.length) {
-        stop();
-        return;
-      }
-
-      const st = steps[stepIndex++];
-      clearHighlights();
-      statusEl.innerHTML = st.msg;
-
-      if (st.type === 'markBase') {
-        cells[0].classList.add('is-not-prime', 'is-crossed', 'is-just-marked');
-        cells[1].classList.add('is-not-prime', 'is-crossed', 'is-just-marked');
-      } else if (st.type === 'focus') {
-        cells[st.p].classList.add('is-current');
-      } else if (st.type === 'confirmPrime') {
-        cells[st.p].classList.add('is-current', 'is-confirmed-prime');
-      } else if (st.type === 'markMultiple') {
-        cells[st.p].classList.add('is-current');
-        cells[st.m].classList.add('is-not-prime', 'is-crossed', 'is-just-marked');
-      } else if (st.type === 'skip') {
-        cells[st.p].classList.add('is-current');
-      } else if (st.type === 'done') {
-        stop();
-      }
-    }
-
-    function stop() {
-      clearInterval(timer);
-      timer = null;
-      playBtn.textContent = '▶ Play';
-    }
-
-    function play() {
-      if (timer) {
-        stop();
-        return;
-      }
-      if (stepIndex >= steps.length) reset();
-      playBtn.textContent = '⏸ Pause';
-      applyStep();
-      const delay = 1320 - Number(speedInput.value);
-      timer = setInterval(applyStep, delay);
-    }
-
-    function reset() {
-      stop();
-      buildBoard();
-      steps = generateSteps();
-      stepIndex = 0;
-      statusEl.innerHTML = 'Press <strong>Play</strong> or <strong>Step</strong> to start the Sieve of Eratosthenes';
-    }
-
-    playBtn.addEventListener('click', play);
-    stepBtn.addEventListener('click', () => { stop(); applyStep(); });
-    resetBtn.addEventListener('click', reset);
-    speedInput.addEventListener('input', () => {
-      if (timer) {
-        clearInterval(timer);
-        const delay = 1320 - Number(speedInput.value);
-        timer = setInterval(applyStep, delay);
-      }
-    });
-
-    reset();
-  </script>
+  <!-- Defer classic scripts so index.html works seamlessly via both file:// and HTTP/Vercel -->
+  <script defer src="js/sieve-engine.js"></script>
+  <script defer src="js/code-templates.js"></script>
+  <script defer src="js/sieve-view.js"></script>
+  <script defer src="js/dryrun-view.js"></script>
+  <script defer src="js/divisors-view.js"></script>
+  <script defer src="js/insights-view.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>

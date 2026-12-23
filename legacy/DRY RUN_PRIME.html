@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sieve of Eratosthenes — Live Code Dry Run (n = 10)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --true-bg: #14532d;
+      --true-border: #22c55e;
+      --true-text: #86efac;
+      --false-bg: #7f1d1d;
+      --false-border: #ef4444;
+      --false-text: #fca5a5;
+      --i-color: #38bdf8;
+      --j-color: #f59e0b;
+      --hl-line: rgba(56, 189, 248, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 18px;
+    }
+
+    .topbar {
+      text-align: center;
+    }
+
+    .topbar h1 {
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar .sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 18px;
+      width: 100%;
+      max-width: 1120px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Code panel */
+    .code-box {
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      background: #0b1120;
+      border-radius: 12px;
+      padding: 12px 0;
+      border: 1px solid #1e293b;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 14px;
+      border-left: 3px solid transparent;
+      white-space: pre;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .code-line .ln {
+      width: 26px;
+      color: #475569;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .code-line.active {
+      background: var(--hl-line);
+      border-left-color: var(--i-color);
+    }
+
+    /* Status narrator */
+    .narration {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      line-height: 1.45;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+    }
+
+    .narration strong { color: #fde047; }
+
+    /* Array section */
+    .array-wrap {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ptr-row {
+      height: 22px;
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-family: monospace;
+    }
+
+    .ptr {
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0b1120;
+    }
+
+    .ptr-i { background: var(--i-color); }
+    .ptr-j { background: var(--j-color); }
+
+    .box {
+      width: 100%;
+      aspect-ratio: 1 / 1.05;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      background: #0b1120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--muted);
+      transition: all 0.22s ease;
+    }
+
+    .box.is-true {
+      background: var(--true-bg);
+      border-color: var(--true-border);
+      color: var(--true-text);
+    }
+
+    .box.is-false {
+      background: var(--false-bg);
+      border-color: var(--false-border);
+      color: var(--false-text);
+    }
+
+    .box.pulse {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    }
+
+    .idx {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-family: monospace;
+    }
+
+    /* Variables + Output */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .metric .label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .metric .val {
+      margin-top: 4px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-family: monospace;
+    }
+
+    .list-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .list-item {
+      background: var(--true-border);
+      color: #052e16;
+      font-weight: 800;
+      font-family: monospace;
+      font-size: 1.05rem;
+      padding: 4px 12px;
+      border-radius: 8px;
+      animation: pop 0.22s ease;
+    }
+
+    .list-empty {
+      color: #475569;
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Complexity footer badges */
+    .badges {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #cbd5e1;
+    }
+
+    .badge span { color: #38bdf8; }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+    }
+
+    button {
+      border: none;
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button.sec { background: #334155; color: var(--text); }
+
+    .speed {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 8px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .array-wrap { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>Sieve of Eratosthenes — Dry Run (<code>n = 10</code>)</h1>
+    <div class="sub">Live visualization of <code>isPrime[]</code>, pointers <code>i</code> &amp; <code>j</code>, and <code>List&lt;Integer&gt; prime</code></div>
+  </div>
+
+  <div class="layout">
+    <!-- Left: Code -->
+    <div class="card">
+      <div class="card-title">
+        <span>Java Code</span>
+        <span>n = 10</span>
+      </div>
+      <div class="code-box" id="codeBox"></div>
+      <div class="badges">
+        <div class="badge">Time: <span>O(N log log N)</span></div>
+        <div class="badge">Space: <span>O(N)</span></div>
+      </div>
+    </div>
+
+    <!-- Right: State Visualizer -->
+    <div class="card">
+      <div class="card-title">
+        <span>Live Step Narration</span>
+        <span id="stepCounter">Step 0 / 0</span>
+      </div>
+      <div class="narration" id="narration">Press <strong>Step</strong> or <strong>Play</strong> to begin the dry run.</div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">Pointer i</div>
+          <div class="val" id="valI" style="color: var(--i-color);">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Pointer j</div>
+          <div class="val" id="valJ" style="color: var(--j-color);">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Condition</div>
+          <div class="val" id="valCond" style="font-size: 0.95rem;">—</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-title" style="margin-bottom: 6px;">
+          <span>boolean[] isPrime (size n + 1 = 11)</span>
+          <span>T = Prime | F = Not Prime</span>
+        </div>
+        <div class="array-wrap" id="arrayWrap"></div>
+      </div>
+
+      <div>
+        <div class="card-title" style="margin-bottom: 6px;">
+          <span>ArrayList&lt;Integer&gt; prime</span>
+          <span id="listSize">size = 0</span>
+        </div>
+        <div class="list-box" id="listBox">
+          <span class="list-empty">[ ] (empty)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="playBtn">▶ Play</button>
+    <button id="stepBtn" class="sec">Step →</button>
+    <button id="resetBtn" class="sec">Reset</button>
+    <label class="speed">
+      Speed
+      <input type="range" id="speed" min="300" max="1500" step="100" value="900" />
+    </label>
+  </div>
+
+  <script>
+    const N = 10;
+
+    const CODE_LINES = [
+      'public List<Integer> sieve(int n) {',
+      '    boolean[] isPrime = new boolean[n + 1];',
+      '    Arrays.fill(isPrime, true);',
+      '    isPrime[0] = false;',
+      '    isPrime[1] = false;',
+      '',
+      '    for (int i = 2; i * i <= n; i++) {',
+      '        if (isPrime[i]) {',
+      '            for (int j = i * i; j <= n; j += i) {',
+      '                isPrime[j] = false;',
+      '            }',
+      '        }',
+      '    }',
+      '',
+      '    List<Integer> prime = new ArrayList<>();',
+      '    for (int i = 2; i <= n; i++) {',
+      '        if (isPrime[i]) {',
+      '            prime.add(i);',
+      '        }',
+      '    }',
+      '    return prime;',
+      '}'
+    ];
+
+    const codeBox = document.getElementById('codeBox');
+    const arrayWrap = document.getElementById('arrayWrap');
+    const narration = document.getElementById('narration');
+    const stepCounter = document.getElementById('stepCounter');
+    const valI = document.getElementById('valI');
+    const valJ = document.getElementById('valJ');
+    const valCond = document.getElementById('valCond');
+    const listBox = document.getElementById('listBox');
+    const listSize = document.getElementById('listSize');
+    const playBtn = document.getElementById('playBtn');
+    const stepBtn = document.getElementById('stepBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const speedInput = document.getElementById('speed');
+
+    let steps = [];
+    let idx = 0;
+    let timer = null;
+
+    function renderCode() {
+      codeBox.innerHTML = CODE_LINES.map((line, i) =>
+        `<div class="code-line" id="cl-${i + 1}"><span class="ln">${i + 1}</span><span>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span></div>`
+      ).join('');
+    }
+
+    function buildSteps() {
+      const s = [];
+      const arr = Array(N + 1).fill(null);
+      const list = [];
+
+      const snap = (line, msg, opts = {}) => {
+        s.push({
+          line,
+          msg,
+          arr: [...arr],
+          list: [...list],
+          i: opts.i ?? null,
+          j: opts.j ?? null,
+          cond: opts.cond ?? '—',
+          pulse: opts.pulse ?? null
+        });
+      };
+
+      snap(2, 'Create <strong>isPrime</strong> boolean array of size <strong>n + 1 = 11</strong> (indices 0 to 10).');
+      arr.fill(true);
+      snap(3, 'Assume every number is prime: fill <strong>isPrime[]</strong> with <strong>true</strong>.');
+      arr[0] = false;
+      snap(4, 'Mark <strong>isPrime[0] = false</strong> (0 is not prime).', { pulse: 0 });
+      arr[1] = false;
+      snap(5, 'Mark <strong>isPrime[1] = false</strong> (1 is not prime).', { pulse: 1 });
+
+      for (let i = 2; i * i <= N; i++) {
+        snap(7, `Outer loop: <strong>i = ${i}</strong>. Check <strong>${i} * ${i} = ${i * i} ≤ ${N}</strong> ✅`, {
+          i, cond: `${i * i} ≤ ${N} ✅`
+        });
+
+        if (arr[i]) {
+          snap(8, `<strong>isPrime[${i}]</strong> is <strong>true</strong>! Enter inner loop to mark its multiples.`, {
+            i, cond: `isPrime[${i}] == true`
+          });
+
+          for (let j = i * i; j <= N; j += i) {
+            snap(9, `Inner loop: <strong>j = ${j}</strong> (starts at i² = ${i * i}, jumps by +${i}).`, {
+              i, j, cond: `${j} ≤ ${N} ✅`
+            });
+            arr[j] = false;
+            snap(10, `Set <strong>isPrime[${j}] = false</strong>.`, {
+              i, j, cond: `marked ${j}`, pulse: j
+            });
+          }
+        } else {
+          snap(8, `<strong>isPrime[${i}]</strong> is already <strong>false</strong> — skip!`, {
+            i, cond: `isPrime[${i}] == false`
+          });
+        }
+      }
+
+      // Show loop termination check (i = 4)
+      snap(7, `Next check: <strong>i = 4</strong>. <strong>4 * 4 = 16 ≤ 10</strong> is <strong>false</strong> ❌ — exit outer loop!`, {
+        i: 4, cond: `16 ≤ 10 ❌`
+      });
+
+      snap(15, 'Create empty <strong>ArrayList&lt;Integer&gt; prime</strong> to store all prime indices.');
+
+      for (let i = 2; i <= N; i++) {
+        if (arr[i]) {
+          list.push(i);
+          snap(18, `<strong>isPrime[${i}]</strong> is <strong>true</strong> → add <strong>${i}</strong> to <strong>prime</strong>!`, {
+            i, cond: `add(${i})`, pulse: i
+          });
+        } else {
+          snap(17, `<strong>isPrime[${i}]</strong> is <strong>false</strong> — skip ${i}.`, {
+            i, cond: `skip`
+          });
+        }
+      }
+
+      snap(21, `Done! Return <strong>prime = [${list.join(', ')}]</strong>.`);
+      return s;
+    }
+
+    function renderState(st) {
+      document.querySelectorAll('.code-line').forEach(el => el.classList.remove('active'));
+      if (st.line) {
+        const lineEl = document.getElementById(`cl-${st.line}`);
+        if (lineEl) lineEl.classList.add('active');
+      }
+
+      narration.innerHTML = st.msg;
+      stepCounter.textContent = `Step ${idx} / ${steps.length}`;
+      valI.textContent = st.i !== null ? st.i : '—';
+      valJ.textContent = st.j !== null ? st.j : '—';
+      valCond.textContent = st.cond;
+
+      arrayWrap.innerHTML = st.arr.map((v, k) => {
+        const ptrs = [];
+        if (st.i === k) ptrs.push('<span class="ptr ptr-i">i</span>');
+        if (st.j === k) ptrs.push('<span class="ptr ptr-j">j</span>');
+        const cls = v === true ? 'is-true' : (v === false ? 'is-false' : '');
+        const pulse = st.pulse === k ? 'pulse' : '';
+        const txt = v === null ? '?' : (v ? 'T' : 'F');
+        return `
+          <div class="slot">
+            <div class="ptr-row">${ptrs.join('')}</div>
+            <div class="box ${cls} ${pulse}">${txt}</div>
+            <div class="idx">${k}</div>
+          </div>
+        `;
+      }).join('');
+
+      listSize.textContent = `size = ${st.list.length}`;
+      if (st.list.length === 0) {
+        listBox.innerHTML = '<span class="list-empty">[ ] (empty)</span>';
+      } else {
+        listBox.innerHTML = st.list.map(v => `<span class="list-item">${v}</span>`).join('');
+      }
+    }
+
+    function step() {
+      if (idx >= steps.length) {
+        stop();
+        return;
+      }
+      const st = steps[idx++];
+      renderState(st);
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      playBtn.textContent = '▶ Play';
+    }
+
+    function play() {
+      if (timer) {
+        stop();
+        return;
+      }
+      if (idx >= steps.length) reset();
+      playBtn.textContent = '⏸ Pause';
+      step();
+      timer = setInterval(step, 1800 - Number(speedInput.value));
+    }
+
+    function reset() {
+      stop();
+      steps = buildSteps();
+      idx = 0;
+      renderState({
+        line: null,
+        msg: 'Press <strong>Step →</strong> or <strong>Play</strong> to begin the dry run.',
+        arr: Array(N + 1).fill(null),
+        list: [],
+        i: null,
+        j: null,
+        cond: '—',
+        pulse: null
+      });
+      stepCounter.textContent = `Step 0 / ${steps.length}`;
+    }
+
+    playBtn.addEventListener('click', play);
+    stepBtn.addEventListener('click', () => { stop(); step(); });
+    resetBtn.addEventListener('click', reset);
+    speedInput.addEventListener('input', () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = setInterval(step, 1800 - Number(speedInput.value));
+      }
+    });
+
+    renderCode();
+    reset();
+  </script>
+</body>
+</html>

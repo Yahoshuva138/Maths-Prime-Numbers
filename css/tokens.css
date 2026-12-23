@@ -1,0 +1,148 @@
+/* ==========================================================================
+   PrimeLab Design Tokens & Dual Theme System
+   Supports Light "Whiteboard" mode & Dark "Code Lab" mode
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, ui-monospace, monospace;
+
+  /* Radii & Spacing */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Transitions */
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Signature Prime Marker Palette (high-contrast across both themes) */
+  --p2: #2563eb;
+  --p3: #9333ea;
+  --p5: #d97706;
+  --p7: #0d9488;
+  --p11: #e11d48;
+  --p13: #4f46e5;
+  --p17: #059669;
+  --p19: #ea580c;
+  --p-other: #64748b;
+}
+
+/* ---------- Light Theme: Classroom Whiteboard ---------- */
+:root,
+[data-theme="light"] {
+  --bg-page: #f8faf8;
+  --bg-paper: #fdfdfb;
+  --paper-line: #e4e6e1;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-elevated: rgba(255, 255, 255, 0.94);
+
+  --border: #cbd5e1;
+  --border-subtle: #e2e8f0;
+
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  --accent: #0f172a;
+  --accent-contrast: #ffffff;
+  --brand: #16a34a;
+  --brand-soft: #dcfce7;
+  --brand-text: #166534;
+
+  /* Whiteboard Semantic Colors */
+  --prime-init: #a3e635;
+  --prime-init-border: #84cc16;
+  --prime-ok: #16a34a;
+  --prime-ok-bg: #dcfce7;
+  --prime-ok-text: #14532d;
+
+  --not-prime: #ef4444;
+  --not-prime-bg: #fee2e2;
+  --not-prime-text: #991b1b;
+
+  --ptr-i: #0284c7;
+  --ptr-i-soft: rgba(2, 132, 199, 0.14);
+  --ptr-j: #d97706;
+  --ptr-j-soft: rgba(217, 119, 6, 0.16);
+
+  --highlight-mark: #fef08a;
+  --highlight-mark-text: #713f12;
+
+  /* Code Editor (Light IDE) */
+  --code-bg: #f8fafc;
+  --code-border: #cbd5e1;
+  --code-ln: #94a3b8;
+  --code-text: #1e293b;
+  --code-active-bg: rgba(2, 132, 199, 0.12);
+  --code-active-border: #0284c7;
+  --syn-kw: #7c3aed;
+  --syn-type: #0369a1;
+  --syn-num: #b45309;
+  --syn-fn: #0f766e;
+  --syn-cmt: #64748b;
+
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* ---------- Dark Theme: Code Lab IDE ---------- */
+[data-theme="dark"] {
+  --bg-page: #070d19;
+  --bg-paper: #0b1120;
+  --paper-line: #172036;
+  --bg-surface: #131c31;
+  --bg-subtle: #0f172a;
+  --bg-elevated: rgba(19, 28, 49, 0.94);
+
+  --border: #2a3954;
+  --border-subtle: #1e293b;
+
+  --text: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent: #38bdf8;
+  --accent-contrast: #082f49;
+  --brand: #22c55e;
+  --brand-soft: rgba(34, 197, 94, 0.16);
+  --brand-text: #86efac;
+
+  /* Code Lab Semantic Colors */
+  --prime-init: #a3e635;
+  --prime-init-border: #65a30d;
+  --prime-ok: #22c55e;
+  --prime-ok-bg: #14532d;
+  --prime-ok-text: #86efac;
+
+  --not-prime: #f87171;
+  --not-prime-bg: #7f1d1d;
+  --not-prime-text: #fca5a5;
+
+  --ptr-i: #38bdf8;
+  --ptr-i-soft: rgba(56, 189, 248, 0.16);
+  --ptr-j: #f59e0b;
+  --ptr-j-soft: rgba(245, 158, 11, 0.18);
+
+  --highlight-mark: rgba(250, 204, 21, 0.18);
+  --highlight-mark-text: #fde047;
+
+  /* Code Editor (Dark IDE) */
+  --code-bg: #080e1c;
+  --code-border: #1e293b;
+  --code-ln: #475569;
+  --code-text: #e2e8f0;
+  --code-active-bg: rgba(56, 189, 248, 0.16);
+  --code-active-border: #38bdf8;
+  --syn-kw: #c084fc;
+  --syn-type: #38bdf8;
+  --syn-num: #fbbf24;
+  --syn-fn: #34d399;
+  --syn-cmt: #64748b;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
+}

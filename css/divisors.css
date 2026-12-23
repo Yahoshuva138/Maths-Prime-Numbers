@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Tab 3: Count Divisors (1..N) — Harmonic O(N log N) Companion Lab
+   ========================================================================== */
+
+.divisors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.div-box {
+  width: 100%;
+  min-height: 82px;
+  padding: 8px 6px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.div-box .count-val {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.div-box .divs-list {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.25;
+  word-break: break-word;
+  min-height: 16px;
+}
+
+.div-box .prime-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  margin-top: 2px;
+}
+
+.div-box.has-hits {
+  background: var(--ptr-i-soft);
+  border-color: var(--ptr-i);
+}
+
+.div-box.pulse {
+  background: var(--ptr-j-soft);
+  border-color: var(--ptr-j);
+  transform: scale(1.06);
+  box-shadow: 0 0 0 4px var(--ptr-j-soft);
+}
+
+.div-box.is-done-prime {
+  background: var(--prime-ok-bg);
+  border-color: var(--prime-ok);
+}
+
+.div-box.is-done-prime .count-val {
+  color: var(--prime-ok-text);
+}
+
+.div-box.is-done-prime .prime-tag {
+  background: var(--prime-ok);
+  color: #ffffff;
+}
+
+.div-box.is-done-composite {
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+.div-box.is-done-composite .prime-tag {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.bridge-callout {
+  background: var(--brand-soft);
+  border: 1px solid var(--prime-ok);
+  color: var(--prime-ok-text);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}

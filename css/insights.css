@@ -1,0 +1,250 @@
+/* ==========================================================================
+   Tab 4: Algorithm Insights, Proofs, Complexity Race & Micro-Quiz
+   ========================================================================== */
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.proof-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Proof 1: Factor Pair Symmetry */
+.factor-pairs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.factor-pair-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 78px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+.factor-pair-row.is-root {
+  border-color: var(--ptr-j);
+  background: var(--ptr-j-soft);
+}
+
+.factor-bar-track {
+  position: relative;
+  height: 10px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.factor-bar-a {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--prime-ok);
+  border-radius: var(--radius-pill);
+}
+
+/* Proof 2: Why Start at i^2 Table */
+.i2-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.i2-tile {
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-mono);
+}
+
+.i2-tile.is-skipped {
+  border-color: var(--not-prime);
+  background: var(--not-prime-bg);
+  color: var(--not-prime-text);
+}
+
+.i2-tile.is-fresh {
+  border-color: var(--prime-ok);
+  background: var(--prime-ok-bg);
+  color: var(--prime-ok-text);
+}
+
+.i2-tile .expr {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.i2-tile .val {
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.i2-tile .why {
+  font-family: var(--font-sans);
+  font-size: 0.71rem;
+  font-weight: 700;
+}
+
+/* Complexity Race */
+.race-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.race-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.race-lane {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.race-lane-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.race-algo-name {
+  font-weight: 800;
+  font-size: 0.94rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.race-stats {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.race-track {
+  height: 14px;
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.race-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  transition: width 0.55s var(--ease-snappy);
+}
+
+.race-chart-wrap {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.race-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Quick Self-Check Quiz */
+.quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.quiz-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-q {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quiz-opt {
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  padding: 7px 10px;
+  border-radius: var(--radius-xs);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--ptr-i);
+}
+
+.quiz-opt.is-correct {
+  background: var(--prime-ok-bg);
+  border-color: var(--prime-ok);
+  color: var(--prime-ok-text);
+}
+
+.quiz-opt.is-wrong {
+  background: var(--not-prime-bg);
+  border-color: var(--not-prime);
+  color: var(--not-prime-text);
+}
+
+.quiz-feedback {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 960px) {
+  .insights-grid,
+  .quiz-grid {
+    grid-template-columns: 1fr;
+  }
+}

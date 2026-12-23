@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Count Divisors (1 to 12) — Live Nested Loop Visualizer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --i-color: #38bdf8;
+      --j-color: #f59e0b;
+      --hit-bg: #1e3a5f;
+      --hit-border: #38bdf8;
+      --pulse-bg: #451a03;
+      --pulse-border: #f59e0b;
+      --done-bg: #14532d;
+      --done-border: #22c55e;
+      --hl-line: rgba(56, 189, 248, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 18px;
+    }
+
+    .topbar { text-align: center; }
+    .topbar h1 { font-size: 1.55rem; letter-spacing: -0.02em; }
+    .topbar .sub { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 18px;
+      width: 100%;
+      max-width: 1140px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Code panel */
+    .code-box {
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.65;
+      background: #0b1120;
+      border-radius: 12px;
+      padding: 14px 0;
+      border: 1px solid #1e293b;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 14px;
+      border-left: 3px solid transparent;
+      white-space: pre;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .code-line .ln {
+      width: 24px;
+      color: #475569;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .code-line.active {
+      background: var(--hl-line);
+      border-left-color: var(--i-color);
+    }
+
+    .narration {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+    }
+
+    .narration strong { color: #fde047; }
+
+    /* Metrics */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .metric .label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .metric .val {
+      margin-top: 4px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-family: monospace;
+    }
+
+    /* Array grid: 1..12 */
+    .array-wrap {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ptr-row {
+      height: 20px;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      font-family: monospace;
+    }
+
+    .ptr {
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #0b1120;
+    }
+
+    .ptr-i { background: var(--i-color); }
+    .ptr-j { background: var(--j-color); }
+
+    .box {
+      width: 100%;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      background: #0b1120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .box .count-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-family: monospace;
+      color: var(--text);
+    }
+
+    .box .divs {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-family: monospace;
+      min-height: 14px;
+      text-align: center;
+    }
+
+    .box.has-hits {
+      background: var(--hit-bg);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .box.pulse {
+      background: var(--pulse-bg);
+      border-color: var(--pulse-border);
+      transform: scale(1.07);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28);
+    }
+
+    .box.pulse .count-val { color: #fde68a; }
+
+    .box.is-done {
+      background: var(--done-bg);
+      border-color: var(--done-border);
+    }
+
+    .idx {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-family: monospace;
+    }
+
+    /* Complexity badges */
+    .badges {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #cbd5e1;
+    }
+
+    .badge span { color: #38bdf8; }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      border: none;
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button.sec { background: #334155; color: var(--text); }
+
+    .speed {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .array-wrap { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>Count Divisors (1 to 12) — Nested Multiple Loop</h1>
+    <div class="sub">Every divisor <code>i</code> adds <code>+1</code> to all of its multiples <code>j = i, 2i, 3i, ...</code></div>
+  </div>
+
+  <div class="layout">
+    <!-- Left: Code -->
+    <div class="card">
+      <div class="card-title">
+        <span>Java Code</span>
+        <span>N = 12</span>
+      </div>
+      <div class="code-box" id="codeBox"></div>
+      <div class="narration" id="narration">Press <strong>Step →</strong> or <strong>Play</strong> to begin.</div>
+      <div class="badges">
+        <div class="badge">Time: <span>O(N log N)</span></div>
+        <div class="badge">Space: <span>O(N)</span></div>
+        <div class="badge">Hits: <span id="totalHits">0</span></div>
+      </div>
+    </div>
+
+    <!-- Right: State Visualizer -->
+    <div class="card">
+      <div class="card-title">
+        <span>Live Variables</span>
+        <span id="stepCounter">Step 0 / 0</span>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">Divisor (i)</div>
+          <div class="val" id="valI" style="color: var(--i-color);">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Multiple (j)</div>
+          <div class="val" id="valJ" style="color: var(--j-color);">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Jump</div>
+          <div class="val" id="valJump" style="font-size: 1rem;">—</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-title" style="margin-bottom: 8px;">
+          <span>int[] count (indices 1..12)</span>
+          <span>Live Divisor History</span>
+        </div>
+        <div class="array-wrap" id="arrayWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="playBtn">▶ Play</button>
+    <button id="stepBtn" class="sec">Step →</button>
+    <button id="nextIBtn" class="sec">Next i ⏭</button>
+    <button id="resetBtn" class="sec">Reset</button>
+    <label class="speed">
+      Speed
+      <input type="range" id="speed" min="150" max="1200" step="50" value="750" />
+    </label>
+  </div>
+
+  <script>
+    const N = 12;
+
+    const CODE_LINES = [
+      'public int[] countDivisors(int N) {',
+      '    int[] count = new int[N + 1];',
+      '',
+      '    for (int i = 1; i <= N; i++) {',
+      '        for (int j = i; j <= N; j += i) {',
+      '            count[j]++;',
+      '        }',
+      '    }',
+      '    return count;',
+      '}'
+    ];
+
+    const codeBox = document.getElementById('codeBox');
+    const arrayWrap = document.getElementById('arrayWrap');
+    const narration = document.getElementById('narration');
+    const stepCounter = document.getElementById('stepCounter');
+    const valI = document.getElementById('valI');
+    const valJ = document.getElementById('valJ');
+    const valJump = document.getElementById('valJump');
+    const totalHits = document.getElementById('totalHits');
+    const playBtn = document.getElementById('playBtn');
+    const stepBtn = document.getElementById('stepBtn');
+    const nextIBtn = document.getElementById('nextIBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const speedInput = document.getElementById('speed');
+
+    let steps = [];
+    let idx = 0;
+    let timer = null;
+
+    function renderCode() {
+      codeBox.innerHTML = CODE_LINES.map((line, i) =>
+        `<div class="code-line" id="cl-${i + 1}"><span class="ln">${i + 1}</span><span>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span></div>`
+      ).join('');
+    }
+
+    function buildSteps() {
+      const s = [];
+      const count = Array(N + 1).fill(0);
+      const divs = Array.from({ length: N + 1 }, () => []);
+      let hits = 0;
+
+      const snap = (line, msg, opts = {}) => {
+        s.push({
+          line,
+          msg,
+          count: [...count],
+          divs: divs.map(d => [...d]),
+          i: opts.i ?? null,
+          j: opts.j ?? null,
+          pulse: opts.pulse ?? null,
+          hits,
+          done: opts.done ?? false,
+          isNewI: opts.isNewI ?? false
+        });
+      };
+
+      snap(2, 'Create <strong>count[]</strong> initialized to all <strong>0</strong>s (indices 1 to 12).');
+
+      for (let i = 1; i <= N; i++) {
+        snap(4, `Outer loop: <strong>i = ${i}</strong>. Add <strong>+1</strong> to every multiple of <strong>${i}</strong>.`, {
+          i, isNewI: true
+        });
+
+        for (let j = i; j <= N; j += i) {
+          count[j]++;
+          divs[j].push(i);
+          hits++;
+          snap(6, `<strong>count[${j}]++</strong> → now <strong>${count[j]}</strong> (divisible by ${i}).`, {
+            i, j, pulse: j
+          });
+        }
+      }
+
+      snap(9, `Done! Total inner-loop updates = <strong>${hits}</strong>. Final counts match <strong>[1, 2, 2, 3, 2, 4, 2, 4, 3, 4, 2, 6]</strong>.`, {
+        done: true
+      });
+
+      return s;
+    }
+
+    function renderState(st) {
+      document.querySelectorAll('.code-line').forEach(el => el.classList.remove('active'));
+      if (st.line) {
+        const el = document.getElementById(`cl-${st.line}`);
+        if (el) el.classList.add('active');
+      }
+
+      narration.innerHTML = st.msg;
+      stepCounter.textContent = `Step ${idx} / ${steps.length}`;
+      valI.textContent = st.i !== null ? st.i : '—';
+      valJ.textContent = st.j !== null ? st.j : '—';
+      valJump.textContent = st.i !== null ? `+${st.i}` : '—';
+      totalHits.textContent = st.hits;
+
+      let html = '';
+      for (let k = 1; k <= N; k++) {
+        const ptrs = [];
+        if (st.i === k) ptrs.push('<span class="ptr ptr-i">i</span>');
+        if (st.j === k) ptrs.push('<span class="ptr ptr-j">j</span>');
+
+        const cls = [
+          'box',
+          st.count[k] > 0 ? 'has-hits' : '',
+          st.pulse === k ? 'pulse' : '',
+          st.done ? 'is-done' : ''
+        ].join(' ');
+
+        html += `
+          <div class="slot">
+            <div class="ptr-row">${ptrs.join('')}</div>
+            <div class="${cls}">
+              <span class="count-val">${st.count[k]}</span>
+              <span class="divs">${st.divs[k].join(',')}</span>
+            </div>
+            <div class="idx">[${k}]</div>
+          </div>
+        `;
+      }
+      arrayWrap.innerHTML = html;
+    }
+
+    function step() {
+      if (idx >= steps.length) {
+        stop();
+        return;
+      }
+      renderState(steps[idx++]);
+    }
+
+    function jumpToNextI() {
+      stop();
+      if (idx >= steps.length) return;
+      while (idx < steps.length) {
+        const st = steps[idx++];
+        if (st.isNewI || st.done) {
+          renderState(st);
+          break;
+        }
+      }
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      playBtn.textContent = '▶ Play';
+    }
+
+    function play() {
+      if (timer) {
+        stop();
+        return;
+      }
+      if (idx >= steps.length) reset();
+      playBtn.textContent = '⏸ Pause';
+      step();
+      timer = setInterval(step, 1350 - Number(speedInput.value));
+    }
+
+    function reset() {
+      stop();
+      steps = buildSteps();
+      idx = 0;
+      renderState({
+        line: null,
+        msg: 'Press <strong>Step →</strong> or <strong>Play</strong> to begin.',
+        count: Array(N + 1).fill(0),
+        divs: Array.from({ length: N + 1 }, () => []),
+        i: null,
+        j: null,
+        pulse: null,
+        hits: 0,
+        done: false
+      });
+      stepCounter.textContent = `Step 0 / ${steps.length}`;
+    }
+
+    playBtn.addEventListener('click', play);
+    stepBtn.addEventListener('click', () => { stop(); step(); });
+    nextIBtn.addEventListener('click', jumpToNextI);
+    resetBtn.addEventListener('click', reset);
+    speedInput.addEventListener('input', () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = setInterval(step, 1350 - Number(speedInput.value));
+      }
+    });
+
+    renderCode();
+    reset();
+  </script>
+</body>
+</html>

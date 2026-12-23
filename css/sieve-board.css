@@ -1,0 +1,430 @@
+/* ==========================================================================
+   Tab 1: Unified Whiteboard Sieve Studio
+   Preserves the ruled classroom whiteboard + upgrades with N, layouts & inspector
+   ========================================================================== */
+
+.sieve-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toolbar-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.n-input {
+  width: 72px;
+  padding: 5px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+/* Main Board + Inspector Split */
+.sieve-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 16px;
+  align-items: start;
+}
+
+.sieve-workspace > * {
+  min-width: 0;
+}
+
+/* Ruled Classroom Whiteboard Surface */
+.board-stage {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--bg-paper) 0px,
+    var(--bg-paper) 47px,
+    var(--paper-line) 48px
+  );
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+}
+
+.board-assumption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.board-assumption .tag {
+  background: var(--highlight-mark);
+  color: var(--highlight-mark-text);
+  padding: 1px 8px;
+  border-radius: 6px;
+}
+
+/* Column-major layout (original whiteboard 0-8, 9-17, ...) */
+.sieve-board.layout-columns {
+  display: grid;
+  grid-template-rows: repeat(9, 48px);
+  grid-auto-flow: column;
+  column-gap: 28px;
+  width: max-content;
+  min-width: 100%;
+  padding: 4px 6px;
+}
+
+/* 10-column number chart grid */
+.sieve-board.layout-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(56px, 1fr));
+  gap: 8px;
+}
+
+/* Individual Cell (Column Whiteboard Style) */
+.sieve-board.layout-columns .cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 126px;
+  height: 48px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.16s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sieve-board.layout-columns .cell:hover {
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.sieve-board.layout-columns .pointer {
+  width: 18px;
+  font-size: 1.2rem;
+  color: var(--not-prime);
+  font-weight: 900;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.sieve-board.layout-columns .cell.is-current .pointer {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.sieve-board.layout-columns .num {
+  width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+
+.sieve-board.layout-columns .dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--prime-init);
+  flex-shrink: 0;
+  transition: background-color 0.22s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sieve-board.layout-columns .cell.is-not-prime .dot {
+  background: var(--not-prime);
+}
+
+.sieve-board.layout-columns .cell.is-confirmed-prime .dot {
+  background: var(--prime-ok);
+}
+
+.sieve-board.layout-columns .factor-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #ffffff;
+  background: var(--marker-color, var(--not-prime));
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.sieve-board.layout-columns .cell.is-not-prime .factor-tag {
+  opacity: 0.95;
+  transform: scale(1);
+}
+
+/* Grid Cell Style (10x10 Tile) */
+.sieve-board.layout-grid .cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--prime-init-border);
+  background: var(--bg-surface);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sieve-board.layout-grid .pointer {
+  display: none;
+}
+
+.sieve-board.layout-grid .dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--prime-init);
+}
+
+.sieve-board.layout-grid .num {
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+
+.sieve-board.layout-grid .factor-tag {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 800;
+  margin-top: 2px;
+  padding: 0 5px;
+  border-radius: 4px;
+  color: #ffffff;
+  background: var(--marker-color, var(--not-prime));
+  display: none;
+}
+
+.sieve-board.layout-grid .cell.is-not-prime {
+  border-color: var(--not-prime);
+  background: var(--not-prime-bg);
+  color: var(--not-prime-text);
+}
+
+.sieve-board.layout-grid .cell.is-not-prime .dot {
+  background: var(--marker-color, var(--not-prime));
+}
+
+.sieve-board.layout-grid .cell.is-not-prime .factor-tag {
+  display: inline-block;
+}
+
+.sieve-board.layout-grid .cell.is-confirmed-prime {
+  border-color: var(--prime-ok);
+  background: var(--prime-ok-bg);
+  color: var(--prime-ok-text);
+}
+
+.sieve-board.layout-grid .cell.is-confirmed-prime .dot {
+  background: var(--prime-ok);
+}
+
+/* Shared Crossed-Out Slash & Active Highlights */
+.cell.is-crossed .num::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 3px;
+  background: var(--marker-color, #2563eb);
+  transform: rotate(-16deg);
+  border-radius: 2px;
+}
+
+.cell.is-current {
+  transform: scale(1.06);
+  z-index: 2;
+  box-shadow: 0 0 0 3px var(--ptr-i);
+}
+
+.cell.is-just-marked {
+  transform: scale(1.1);
+  z-index: 3;
+  box-shadow: 0 0 0 4px var(--marker-color, var(--not-prime));
+}
+
+.cell.is-i2-target {
+  box-shadow: 0 0 0 3px var(--ptr-j);
+}
+
+.cell.is-redundant-hit {
+  box-shadow: 0 0 0 3px #f59e0b;
+}
+
+.cell.is-selected {
+  outline: 2.5px dashed var(--text);
+  outline-offset: 2px;
+}
+
+.cell.is-dimmed {
+  opacity: 0.25;
+}
+
+/* Prime Signature Filter Pills */
+.prime-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.prime-chip {
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.prime-chip .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--chip-color);
+}
+
+.prime-chip.is-active {
+  box-shadow: 0 0 0 2px var(--chip-color);
+  transform: translateY(-1px);
+}
+
+/* Right Inspector & Legend Panel */
+.inspector-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.legend-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.inspector-number {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.inspector-status {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.inspector-status.prime {
+  background: var(--prime-ok-bg);
+  color: var(--prime-ok-text);
+}
+
+.inspector-status.composite {
+  background: var(--not-prime-bg);
+  color: var(--not-prime-text);
+}
+
+.inspector-status.base,
+.inspector-status.pending {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.inspector-detail {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.primes-output-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 168px;
+  overflow-y: auto;
+}
+
+.prime-pill-out {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: var(--radius-xs);
+  background: var(--prime-ok-bg);
+  color: var(--prime-ok-text);
+  border: 1px solid var(--prime-ok);
+  cursor: pointer;
+}
+
+@media (max-width: 1020px) {
+  .sieve-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .sieve-board.layout-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
