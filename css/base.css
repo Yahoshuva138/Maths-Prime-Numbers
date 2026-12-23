@@ -120,13 +120,13 @@ button {
   background: transparent;
   color: var(--text-muted);
   font-weight: 700;
-  font-size: 0.85rem;
-  padding: 7px 14px;
+  font-size: 0.8rem;
+  padding: 6px 11px;
   border-radius: var(--radius-pill);
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -514,7 +514,7 @@ kbd {
   text-decoration: underline;
 }
 
-@media (max-width: 1140px) {
+@media (max-width: 1240px) {
   .tab-bar {
     order: 3;
     width: 100%;

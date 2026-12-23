@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/ladder.css" />
   <link rel="stylesheet" href="css/spf.css" />
   <link rel="stylesheet" href="css/insights.css" />
+  <link rel="stylesheet" href="css/videos.css" />
 </head>
 <body>
   <!-- Sticky Navigation Header -->
@@ -54,6 +55,9 @@
         </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="insights">
           Proofs &amp; Race <span class="tab-kbd">6</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="videos">
+          Video Lessons <span class="tab-kbd">7</span>
         </button>
       </nav>
 
@@ -792,6 +796,55 @@
         <div class="quiz-grid" id="quizContainer"></div>
       </div>
     </section>
+
+    <!-- ====================================================================
+         TAB 7: VIDEO LESSONS (EXPLAINROO EN / HI + UPDATED CLASS WALKTHROUGH)
+         ==================================================================== -->
+    <section class="view-panel" id="view-videos" aria-label="Video Lessons">
+      <div class="videos-layout">
+        <div class="card">
+          <div class="card-title">
+            <span id="vidTitle">Sieve of Eratosthenes &amp; SPF (English)</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <a class="btn btn-ghost btn-sm" id="vidDownloadMp4" href="assets/videos/sieve-explainer-en.mp4" download>Download MP4</a>
+              <a class="btn btn-ghost btn-sm" id="vidDownloadVtt" href="assets/videos/sieve-explainer-en.vtt" download>Subtitles (.vtt)</a>
+            </div>
+          </div>
+
+          <div class="video-player-wrap">
+            <video id="vidPlayer" controls playsinline preload="metadata"></video>
+          </div>
+
+          <div class="video-controls-row">
+            <div class="toolbar-group">
+              <span class="toolbar-label">Speed</span>
+              <div class="pill-group" id="vidSpeedPills">
+                <button class="pill-btn" data-rate="0.75" type="button">0.75×</button>
+                <button class="pill-btn is-active" data-rate="1" type="button">1×</button>
+                <button class="pill-btn" data-rate="1.25" type="button">1.25×</button>
+                <button class="pill-btn" data-rate="1.5" type="button">1.5×</button>
+              </div>
+            </div>
+            <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">Tip: Click CC in player for English/Hindi subtitles</span>
+          </div>
+
+          <div>
+            <div class="toolbar-label" style="margin-bottom:7px;">Jump to Chapter</div>
+            <div class="video-chapters" id="vidChapters"></div>
+          </div>
+
+          <div class="narration-box" id="vidDesc" style="font-size:0.9rem;"></div>
+        </div>
+
+        <aside class="card">
+          <div class="card-title">
+            <span>Class 15 Video Library</span>
+            <span>3 Videos</span>
+          </div>
+          <div class="video-playlist" id="vidPlaylist"></div>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <footer class="app-footer">
@@ -810,7 +863,7 @@
         <div class="shortcut-row"><span>Play / Pause active visualizer</span><kbd>Space</kbd></div>
         <div class="shortcut-row"><span>Step forward / backward</span><span><kbd>→</kbd> / <kbd>←</kbd></span></div>
         <div class="shortcut-row"><span>Reset current visualizer</span><kbd>R</kbd></div>
-        <div class="shortcut-row"><span>Switch tabs 1–6</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></span></div>
+        <div class="shortcut-row"><span>Switch tabs 1–7</span><span><kbd>1</kbd>–<kbd>7</kbd></span></div>
         <div class="shortcut-row"><span>Toggle Whiteboard / Code Lab theme</span><kbd>T</kbd></div>
       </div>
     </div>
@@ -825,6 +878,7 @@
   <script defer src="js/ladder-view.js"></script>
   <script defer src="js/spf-view.js"></script>
   <script defer src="js/insights-view.js"></script>
+  <script defer src="js/videos-view.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>

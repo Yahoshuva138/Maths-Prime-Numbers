@@ -38,9 +38,14 @@ Original Sieve deployment: [sievevisualizer.vercel.app](https://sievevisualizer.
    - **Live Complexity Race:** Runs Brute Force `O(N²)`, Trial Division `O(N√N)`, Naive Sieve `O(N log N)`, and Sieve of Eratosthenes `O(N log log N)` up to `N = 25,000` with operation counts, execution times, and log-scale growth chart.
    - **Concept Check:** Quick 4-question self-check with explanations covering `√N`, `i²`, harmonic divisor complexity, and SPF guards.
 
-7. **Dual Themes & Shortcuts**
+7. **Video Lessons (`7`)**
+   - **Explainroo Explainer (English):** 1080p Kokoro-narrated (`am_michael`) animated walkthrough with WebVTT subtitles and chapter jumps.
+   - **Explainroo Explainer (Hindi / हिन्दी):** 1080p Hindi-narrated (`hm_omega`) animated walkthrough with Hindi WebVTT subtitles and chapter jumps.
+   - **Updated Class Walkthrough (`sievevisualizer.mp4`):** Upgraded 1080p PrimeLab Studio 0–37 Whiteboard & SPF visuals synced to the original classroom lecture audio.
+
+8. **Dual Themes & Shortcuts**
    - Toggle anytime between **Whiteboard (Light)** and **Code Lab (Dark)** (`T` key).
-   - Keyboard shortcuts: `Space` (Play/Pause), `←`/`→` (Step), `R` (Reset), `1–6` (Tabs), `?` (Help).
+   - Keyboard shortcuts: `Space` (Play/Pause), `←`/`→` (Step), `R` (Reset), `1–7` (Tabs), `?` (Help).
 
 ## Project Structure
 
@@ -57,7 +62,8 @@ Original Sieve deployment: [sievevisualizer.vercel.app](https://sievevisualizer.
 │   ├── divisors.css            # Count Divisors array & prime bridge styles
 │   ├── ladder.css              # Division Ladder ruled whiteboard & exponent styles
 │   ├── spf.css                 # Smallest Prime Factor & O(log N) chain styles
-│   └── insights.css            # Proofs, live race lanes, SVG chart, quiz styles
+│   ├── insights.css            # Proofs, live race lanes, SVG chart, quiz styles
+│   └── videos.css              # Video Lessons player, chapters & playlist styles
 ├── js/
 │   ├── sieve-engine.js         # Deterministic step snapshot builders & race benchmark
 │   ├── code-templates.js       # Java/Python/C++/JS templates & syntax highlighter
@@ -67,7 +73,10 @@ Original Sieve deployment: [sievevisualizer.vercel.app](https://sievevisualizer.
 │   ├── ladder-view.js          # Division Ladder controller
 │   ├── spf-view.js             # Smallest Prime Factor & O(log N) explorer controller
 │   ├── insights-view.js        # Mathematical proofs, race & quiz controller
+│   ├── videos-view.js          # Video Lessons player & playlist controller
 │   └── app.js                  # Tabs, theme persistence, keyboard shortcuts
+├── assets/videos/              # Explainroo English & Hindi MP4s, VTTs, posters & chapters
+├── sievevisualizer.mp4         # Updated 1080p PrimeLab Studio walkthrough with class audio
 └── legacy/
     ├── sieve_visualizer.html   # Original 0–37 whiteboard HTML
     ├── DRY RUN_PRIME.html      # Original n=10 Java dry run HTML

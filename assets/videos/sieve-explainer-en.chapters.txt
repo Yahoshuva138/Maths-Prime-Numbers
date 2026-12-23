@@ -1,0 +1,4 @@
+0:00 The Sieve Assumption
+0:16 Why Start at i²?
+0:35 Division Ladder & Divisors
+0:51 Smallest Prime Factor (SPF)

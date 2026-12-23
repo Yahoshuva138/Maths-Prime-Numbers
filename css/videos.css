@@ -1,0 +1,148 @@
+/* ==========================================================================
+   Tab 7: Video Lessons (Explainroo English, Hindi & Updated Class Walkthrough)
+   ========================================================================== */
+
+.videos-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.75fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.videos-layout > * {
+  min-width: 0;
+}
+
+.video-player-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #050a14;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.video-player-wrap video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.video-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.video-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chapter-pill {
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.chapter-pill:hover {
+  border-color: var(--ptr-i);
+  transform: translateY(-1px);
+}
+
+.chapter-pill.is-active {
+  background: var(--ptr-i-soft);
+  border-color: var(--ptr-i);
+  color: var(--ptr-i);
+}
+
+.chapter-pill .ch-time {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+.video-playlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.video-card-btn {
+  text-align: left;
+  width: 100%;
+  border: 1.5px solid var(--border);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+}
+
+.video-card-btn:hover {
+  border-color: var(--ptr-i);
+  transform: translateY(-1px);
+}
+
+.video-card-btn.is-active {
+  background: var(--bg-surface);
+  border-color: var(--ptr-i);
+  box-shadow: 0 0 0 3px var(--ptr-i-soft);
+}
+
+.video-thumb {
+  width: 112px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+  border: 1px solid var(--border-subtle);
+  background: #0b1120;
+}
+
+.video-meta-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.video-meta-sub {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.video-lang-badge {
+  display: inline-block;
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--prime-ok-bg);
+  color: var(--prime-ok-text);
+}
+
+@media (max-width: 1000px) {
+  .videos-layout {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:00.223 --> 00:00:03.273
+How do we find every
+prime number up to N fast?
+
+00:00:03.646 --> 00:00:07.256
+Start by assuming every number
+from two to twelve is prime.
+
+00:00:07.589 --> 00:00:10.839
+Zero and one are not prime,
+so mark them red.
+
+00:00:11.087 --> 00:00:16.297
+Two is prime, so cross out its multiples:
+four, six, eight, ten and twelve.
+
+00:00:17.079 --> 00:00:18.209
+Now check three.
+
+00:00:18.447 --> 00:00:20.917
+Why start crossing at nine instead of six?
+
+00:00:21.220 --> 00:00:23.250
+Because two already crossed out six.
+
+00:00:23.578 --> 00:00:26.448
+Every smaller multiple was
+hit by a smaller prime,
+
+00:00:26.898 --> 00:00:28.748
+so jump straight to i².
+
+00:00:29.196 --> 00:00:31.926
+And stop the outer loop at i² ≤ N,
+
+00:00:31.976 --> 00:00:35.366
+reaching O(N log log N) time.
+
+00:00:36.146 --> 00:00:37.936
+To factor one number like forty eight,
+
+00:00:38.306 --> 00:00:40.316
+divide step by step down a ladder:
+
+00:00:40.686 --> 00:00:42.756
+two, two, two, two, and three.
+
+00:00:43.014 --> 00:00:44.934
+That gives 2⁴ × 3,
+
+00:00:44.934 --> 00:00:49.934
+and adding one to each exponent
+gives five times two equals ten total
+
+00:00:49.934 --> 00:00:50.944
+divisors.
+
+00:00:51.679 --> 00:00:52.629
+For many queries,
+
+00:00:53.079 --> 00:00:55.429
+store the smallest prime
+factor in an array.
+
+00:00:55.742 --> 00:00:59.392
+Only write spf[j] when it still equals j,
+
+00:00:59.742 --> 00:01:02.272
+so three never overwrites two on twelve.
+
+00:01:02.605 --> 00:01:07.435
+Now dividing by spf[N] factors
+any number in O(log N) jumps.
+

@@ -6,7 +6,7 @@
 
   const PrimeLab = (global.PrimeLab = global.PrimeLab || {});
   const THEME_KEY = 'primelab-theme';
-  const TABS = ['whiteboard', 'dryrun', 'divisors', 'ladder', 'spf', 'insights'];
+  const TABS = ['whiteboard', 'dryrun', 'divisors', 'ladder', 'spf', 'insights', 'videos'];
   let activeTab = 'whiteboard';
 
   function applyTheme(theme) {
@@ -32,6 +32,7 @@
     if (tabId !== 'divisors' && PrimeLab.DivisorsView) PrimeLab.DivisorsView.stop();
     if (tabId !== 'ladder' && PrimeLab.LadderView) PrimeLab.LadderView.stop();
     if (tabId !== 'spf' && PrimeLab.SpfView) PrimeLab.SpfView.stop();
+    if (tabId !== 'videos' && PrimeLab.VideosView) PrimeLab.VideosView.stop();
 
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       const isAct = btn.dataset.tab === tabId;
@@ -69,6 +70,7 @@
     PrimeLab.LadderView.init();
     PrimeLab.SpfView.init();
     PrimeLab.InsightsView.init();
+    PrimeLab.VideosView.init();
 
     // Tab navigation
     document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -112,6 +114,7 @@
       if (e.key === '4') return switchTab('ladder');
       if (e.key === '5') return switchTab('spf');
       if (e.key === '6') return switchTab('insights');
+      if (e.key === '7') return switchTab('videos');
       if (e.key.toLowerCase() === 't') {
         const cur = document.documentElement.getAttribute('data-theme');
         return applyTheme(cur === 'dark' ? 'light' : 'dark');
