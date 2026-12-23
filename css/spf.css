@@ -1,0 +1,110 @@
+/* ==========================================================================
+   Tab 4: Smallest Prime Factor (SPF) & O(log N) Factorization Explorer
+   ========================================================================== */
+
+.spf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.spf-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.spf-box {
+  width: 100%;
+  aspect-ratio: 1 / 1.02;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.spf-box:hover {
+  transform: translateY(-2px);
+  border-color: var(--ptr-i);
+}
+
+.spf-box.is-prime {
+  background: var(--prime-ok-bg);
+  border-color: var(--prime-ok);
+  color: var(--prime-ok-text);
+}
+
+.spf-box.is-updated {
+  background: var(--ptr-i-soft);
+  border-color: var(--ptr-i);
+  color: var(--text);
+}
+
+.spf-box.pulse {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px var(--ptr-j-soft);
+}
+
+.spf-box.is-protected {
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.5);
+  border-color: var(--ptr-j);
+}
+
+.spf-box.is-factor-target {
+  outline: 2.5px dashed var(--text);
+  outline-offset: 2px;
+}
+
+/* O(log N) Division Chain Card */
+.spf-factor-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spf-chain-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.spf-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.spf-step-pill .spf-p {
+  background: var(--prime-ok);
+  color: #ffffff;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 0.78rem;
+}
+
+.spf-chain-arrow {
+  color: var(--text-muted);
+  font-weight: 900;
+}

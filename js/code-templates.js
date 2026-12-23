@@ -336,6 +336,101 @@
     }
   };
 
+  const SPF_TEMPLATES = {
+    java: {
+      label: 'Java',
+      lines: [
+        'public int[] smallestPrimeFactor(int N) {',
+        '    int[] spf = new int[N + 1];',
+        '    for (int i = 2; i <= N; i++) spf[i] = i;',
+        '',
+        '    for (int i = 2; i * i <= N; i++) {',
+        '        if (spf[i] == i) {',
+        '            for (int j = i * i; j <= N; j += i) {',
+        '                if (spf[j] == j) {',
+        '                    spf[j] = i;',
+        '                }',
+        '            }',
+        '        }',
+        '    }',
+        '    return spf;',
+        '}'
+      ],
+      map: {
+        alloc: 2, initLoop: 3, outerLoop: 5, ifPrime: 6,
+        innerLoop: 7, ifUnmarked: 8, setSpf: 9, returnRes: 14
+      }
+    },
+    python: {
+      label: 'Python',
+      lines: [
+        'def smallest_prime_factor(N: int) -> list[int]:',
+        '    spf = [0] * (N + 1)',
+        '    for i in range(2, N + 1): spf[i] = i',
+        '',
+        '    for i in range(2, int(N ** 0.5) + 1):',
+        '        if spf[i] == i:',
+        '            for j in range(i * i, N + 1, i):',
+        '                if spf[j] == j:',
+        '                    spf[j] = i',
+        '',
+        '    return spf'
+      ],
+      map: {
+        alloc: 2, initLoop: 3, outerLoop: 5, ifPrime: 6,
+        innerLoop: 7, ifUnmarked: 8, setSpf: 9, returnRes: 11
+      }
+    },
+    cpp: {
+      label: 'C++',
+      lines: [
+        'vector<int> smallestPrimeFactor(int N) {',
+        '    vector<int> spf(N + 1);',
+        '    for (int i = 2; i <= N; i++) spf[i] = i;',
+        '',
+        '    for (int i = 2; i * i <= N; i++) {',
+        '        if (spf[i] == i) {',
+        '            for (int j = i * i; j <= N; j += i) {',
+        '                if (spf[j] == j) {',
+        '                    spf[j] = i;',
+        '                }',
+        '            }',
+        '        }',
+        '    }',
+        '    return spf;',
+        '}'
+      ],
+      map: {
+        alloc: 2, initLoop: 3, outerLoop: 5, ifPrime: 6,
+        innerLoop: 7, ifUnmarked: 8, setSpf: 9, returnRes: 14
+      }
+    },
+    js: {
+      label: 'JavaScript',
+      lines: [
+        'function smallestPrimeFactor(N) {',
+        '  const spf = new Array(N + 1).fill(0);',
+        '  for (let i = 2; i <= N; i++) spf[i] = i;',
+        '',
+        '  for (let i = 2; i * i <= N; i++) {',
+        '    if (spf[i] == i) {',
+        '      for (let j = i * i; j <= N; j += i) {',
+        '        if (spf[j] == j) {',
+        '          spf[j] = i;',
+        '        }',
+        '      }',
+        '    }',
+        '  }',
+        '  return spf;',
+        '}'
+      ],
+      map: {
+        alloc: 2, initLoop: 3, outerLoop: 5, ifPrime: 6,
+        innerLoop: 7, ifUnmarked: 8, setSpf: 9, returnRes: 14
+      }
+    }
+  };
+
   function escapeHtml(str) {
     return str
       .replace(/&/g, '&amp;')
@@ -373,7 +468,7 @@
 
     // Known method names
     work = work.replace(
-      /\b(sieve|sieveNaive|sieve_naive|countDivisors|count_divisors|fill|add|append|push_back|push|begin|end)\b/g,
+      /\b(sieve|sieveNaive|sieve_naive|countDivisors|count_divisors|smallestPrimeFactor|smallest_prime_factor|fill|add|append|push_back|push|begin|end)\b/g,
       (m) => stash(`<span class="syn-fn">${m}</span>`)
     );
 
@@ -396,6 +491,7 @@
   PrimeLab.CodeTemplates = {
     SIEVE_TEMPLATES,
     DIVISOR_TEMPLATES,
+    SPF_TEMPLATES,
     renderCodeBox
   };
 })(window);

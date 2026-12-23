@@ -41,6 +41,16 @@
       ],
       answer: 0,
       explain: 'Count Divisors sums N/1 + N/2 + ... + N/N = O(N log N), while Sieve only sums N/p over primes p ≤ √N = O(N log log N).'
+    },
+    {
+      q: 'In the Smallest Prime Factor (SPF) Sieve, why check if (spf[j] == j) before writing spf[j] = i?',
+      options: [
+        'So larger primes never overwrite a smaller prime factor already stored in spf[j]',
+        'Because spf[j] starts at 0 and must stay 0 for primes',
+        'To make prime factorization take O(N) time instead of O(log N)'
+      ],
+      answer: 0,
+      explain: 'For example, 12 gets spf[12] = 2 first. When i = 3 visits j = 12, spf[12] != 12 prevents 3 from overwriting 2 — enabling O(log N) factorization!'
     }
   ];
 

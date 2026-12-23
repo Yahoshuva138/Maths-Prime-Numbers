@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smallest Prime Factor (SPF) Visualizer — N = 10</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --i-color: #38bdf8;
+      --j-color: #f59e0b;
+      --prime-bg: #14532d;
+      --prime-border: #22c55e;
+      --updated-bg: #1e3a8a;
+      --updated-border: #60a5fa;
+      --hl-line: rgba(56, 189, 248, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 18px;
+    }
+
+    .topbar { text-align: center; }
+    .topbar h1 { font-size: 1.55rem; }
+    .topbar .sub { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      width: 100%;
+      max-width: 1120px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .code-box {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      background: #0b1120;
+      border-radius: 12px;
+      padding: 12px 0;
+      border: 1px solid #1e293b;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 14px;
+      border-left: 3px solid transparent;
+      white-space: pre;
+    }
+
+    .code-line .ln { width: 24px; color: #475569; flex-shrink: 0; }
+    .code-line.active { background: var(--hl-line); border-left-color: var(--i-color); }
+
+    .narration {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      line-height: 1.4;
+    }
+
+    .narration strong { color: #fde047; }
+
+    .array-wrap {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ptr-row { height: 22px; display: flex; gap: 3px; font-size: 0.7rem; font-weight: 800; font-family: monospace; }
+    .ptr { padding: 1px 5px; border-radius: 4px; color: #0b1120; }
+    .ptr-i { background: var(--i-color); }
+    .ptr-j { background: var(--j-color); }
+
+    .box {
+      width: 100%;
+      aspect-ratio: 1 / 1.05;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      background: #0b1120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      font-family: monospace;
+      transition: all 0.22s ease;
+    }
+
+    .box.is-prime { background: var(--prime-bg); border-color: var(--prime-border); color: #86efac; }
+    .box.is-updated { background: var(--updated-bg); border-color: var(--updated-border); color: #bfdbfe; }
+    .box.pulse { transform: scale(1.12); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35); }
+
+    .idx { font-size: 0.78rem; color: var(--muted); font-family: monospace; font-weight: 700; }
+
+    .badges { display: flex; gap: 10px; margin-top: auto; font-size: 0.82rem; font-weight: 700; }
+    .badge { background: #0b1120; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
+    .badge span { color: var(--i-color); }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+    }
+
+    button {
+      border: none;
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    button.sec { background: #334155; color: var(--text); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .array-wrap { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>Smallest Prime Factor (SPF) — Dry Run (<code>N = 10</code>)</h1>
+    <div class="sub">Modify the Sieve: only overwrite <code>spf[j]</code> if <code>spf[j] == j</code></div>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="card-title"><span>Java Code</span><span>N = 10</span></div>
+      <div class="code-box" id="codeBox"></div>
+      <div class="badges">
+        <div class="badge">Time: <span>O(N log log N)</span></div>
+        <div class="badge">Space: <span>O(N)</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Live Step Narration</span>
+        <span id="stepCounter">Step 0 / 0</span>
+      </div>
+      <div class="narration" id="narration">Press <strong>Step →</strong> or <strong>Play</strong> to start.</div>
+
+      <div>
+        <div class="card-title" style="margin-bottom: 6px;">
+          <span>int[] spf (indices 2..10)</span>
+          <span>Green = Prime | Blue = Updated</span>
+        </div>
+        <div class="array-wrap" id="arrayWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="playBtn">▶ Play</button>
+    <button id="stepBtn" class="sec">Step →</button>
+    <button id="resetBtn" class="sec">Reset</button>
+  </div>
+
+  <script>
+    const N = 10;
+    const CODE_LINES = [
+      'public int[] smallestPrimeFactor(int N) {',
+      '    int[] spf = new int[N + 1];',
+      '    for (int i = 2; i <= N; i++) spf[i] = i;',
+      '',
+      '    for (int i = 2; i * i <= N; i++) {',
+      '        if (spf[i] == i) {',
+      '            for (int j = i * i; j <= N; j += i) {',
+      '                if (spf[j] == j) {',
+      '                    spf[j] = i;',
+      '                }',
+      '            }',
+      '        }',
+      '    }',
+      '    return spf;',
+      '}'
+    ];
+
+    const codeBox = document.getElementById('codeBox');
+    const arrayWrap = document.getElementById('arrayWrap');
+    const narration = document.getElementById('narration');
+    const stepCounter = document.getElementById('stepCounter');
+    const playBtn = document.getElementById('playBtn');
+    const stepBtn = document.getElementById('stepBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let steps = [];
+    let idx = 0;
+    let timer = null;
+
+    function renderCode() {
+      codeBox.innerHTML = CODE_LINES.map((line, i) =>
+        `<div class="code-line" id="cl-${i + 1}"><span class="ln">${i + 1}</span><span>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span></div>`
+      ).join('');
+    }
+
+    function buildSteps() {
+      const s = [];
+      const spf = Array(N + 1).fill(0);
+      const state = Array(N + 1).fill('');
+
+      const snap = (line, msg, opts = {}) => {
+        s.push({
+          line,
+          msg,
+          spf: [...spf],
+          state: [...state],
+          i: opts.i ?? null,
+          j: opts.j ?? null,
+          pulse: opts.pulse ?? null
+        });
+      };
+
+      for (let i = 2; i <= N; i++) spf[i] = i;
+      snap(3, 'Initialize <strong>spf[i] = i</strong> for all numbers from <strong>2 to 10</strong>.');
+
+      for (let i = 2; i * i <= N; i++) {
+        snap(5, `Outer loop: <strong>i = ${i}</strong> (${i}×${i} = ${i * i} ≤ ${N} ✅).`, { i });
+
+        if (spf[i] === i) {
+          state[i] = 'is-prime';
+          snap(6, `<strong>spf[${i}] == ${i}</strong> → <strong>${i}</strong> is prime! Check its multiples.`, { i, pulse: i });
+
+          for (let j = i * i; j <= N; j += i) {
+            if (spf[j] === j) {
+              spf[j] = i;
+              state[j] = 'is-updated';
+              snap(9, `<strong>spf[${j}] == ${j}</strong> (unmarked) → set <strong>spf[${j}] = ${i}</strong>.`, { i, j, pulse: j });
+            } else {
+              snap(8, `<strong>spf[${j}]</strong> is already <strong>${spf[j]}</strong> — do not overwrite!`, { i, j });
+            }
+          }
+        }
+      }
+
+      for (let k = 2; k <= N; k++) {
+        if (spf[k] === k) state[k] = 'is-prime';
+      }
+
+      snap(14, `Done! <strong>ans = [${spf.slice(2).join(', ')}]</strong> — matches the whiteboard!`);
+      return s;
+    }
+
+    function render(st) {
+      document.querySelectorAll('.code-line').forEach(el => el.classList.remove('active'));
+      if (st.line) {
+        const el = document.getElementById(`cl-${st.line}`);
+        if (el) el.classList.add('active');
+      }
+
+      narration.innerHTML = st.msg;
+      stepCounter.textContent = `Step ${idx} / ${steps.length}`;
+
+      let html = '';
+      for (let k = 2; k <= N; k++) {
+        const ptrs = [];
+        if (st.i === k) ptrs.push('<span class="ptr ptr-i">i</span>');
+        if (st.j === k) ptrs.push('<span class="ptr ptr-j">j</span>');
+        const pulse = st.pulse === k ? 'pulse' : '';
+        html += `
+          <div class="slot">
+            <div class="ptr-row">${ptrs.join('')}</div>
+            <div class="box ${st.state[k]} ${pulse}">${st.spf[k] || '—'}</div>
+            <div class="idx">${k}</div>
+          </div>
+        `;
+      }
+      arrayWrap.innerHTML = html;
+    }
+
+    function step() {
+      if (idx >= steps.length) {
+        stop();
+        return;
+      }
+      render(steps[idx++]);
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      playBtn.textContent = '▶ Play';
+    }
+
+    function play() {
+      if (timer) {
+        stop();
+        return;
+      }
+      if (idx >= steps.length) reset();
+      playBtn.textContent = '⏸ Pause';
+      step();
+      timer = setInterval(step, 900);
+    }
+
+    function reset() {
+      stop();
+      steps = buildSteps();
+      idx = 0;
+      render({
+        line: null,
+        msg: 'Press <strong>Step →</strong> or <strong>Play</strong> to start.',
+        spf: Array(N + 1).fill(0),
+        state: Array(N + 1).fill(''),
+        i: null,
+        j: null,
+        pulse: null
+      });
+      stepCounter.textContent = `Step 0 / ${steps.length}`;
+    }
+
+    playBtn.addEventListener('click', play);
+    stepBtn.addEventListener('click', () => { stop(); step(); });
+    resetBtn.addEventListener('click', reset);
+
+    renderCode();
+    reset();
+  </script>
+</body>
+</html>

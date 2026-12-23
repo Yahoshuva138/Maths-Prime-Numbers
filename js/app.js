@@ -6,7 +6,7 @@
 
   const PrimeLab = (global.PrimeLab = global.PrimeLab || {});
   const THEME_KEY = 'primelab-theme';
-  const TABS = ['whiteboard', 'dryrun', 'divisors', 'insights'];
+  const TABS = ['whiteboard', 'dryrun', 'divisors', 'spf', 'insights'];
   let activeTab = 'whiteboard';
 
   function applyTheme(theme) {
@@ -30,6 +30,7 @@
     if (tabId !== 'whiteboard' && PrimeLab.SieveView) PrimeLab.SieveView.stop();
     if (tabId !== 'dryrun' && PrimeLab.DryRunView) PrimeLab.DryRunView.stop();
     if (tabId !== 'divisors' && PrimeLab.DivisorsView) PrimeLab.DivisorsView.stop();
+    if (tabId !== 'spf' && PrimeLab.SpfView) PrimeLab.SpfView.stop();
 
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       const isAct = btn.dataset.tab === tabId;
@@ -64,6 +65,7 @@
     PrimeLab.SieveView.init();
     PrimeLab.DryRunView.init();
     PrimeLab.DivisorsView.init();
+    PrimeLab.SpfView.init();
     PrimeLab.InsightsView.init();
 
     // Tab navigation
@@ -105,7 +107,8 @@
       if (e.key === '1') return switchTab('whiteboard');
       if (e.key === '2') return switchTab('dryrun');
       if (e.key === '3') return switchTab('divisors');
-      if (e.key === '4') return switchTab('insights');
+      if (e.key === '4') return switchTab('spf');
+      if (e.key === '5') return switchTab('insights');
       if (e.key.toLowerCase() === 't') {
         const cur = document.documentElement.getAttribute('data-theme');
         return applyTheme(cur === 'dark' ? 'light' : 'dark');
@@ -121,6 +124,9 @@
         } else if (activeTab === 'divisors') {
           if (e.key === ' ') e.preventDefault();
           PrimeLab.DivisorsView.handleKey(e.key);
+        } else if (activeTab === 'spf') {
+          if (e.key === ' ') e.preventDefault();
+          PrimeLab.SpfView.handleKey(e.key);
         }
       }
     });

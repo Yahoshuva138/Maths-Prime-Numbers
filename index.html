@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/sieve-board.css" />
   <link rel="stylesheet" href="css/dry-run.css" />
   <link rel="stylesheet" href="css/divisors.css" />
+  <link rel="stylesheet" href="css/spf.css" />
   <link rel="stylesheet" href="css/insights.css" />
 </head>
 <body>
@@ -44,8 +45,11 @@
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="divisors">
           Count Divisors <span class="tab-kbd">3</span>
         </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="spf">
+          SPF &amp; Factorize <span class="tab-kbd">4</span>
+        </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="insights">
-          Why It Works &amp; Race <span class="tab-kbd">4</span>
+          Why It Works &amp; Race <span class="tab-kbd">5</span>
         </button>
       </nav>
 
@@ -407,7 +411,122 @@
     </section>
 
     <!-- ====================================================================
-         TAB 4: WHY IT WORKS & COMPLEXITY RACE
+         TAB 4: SMALLEST PRIME FACTOR (SPF) & O(log N) FACTORIZATION
+         ==================================================================== -->
+    <section class="view-panel" id="view-spf" aria-label="Smallest Prime Factor Visualizer">
+      <div class="card dryrun-toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Language</span>
+          <div class="pill-group" id="spfLangTabs">
+            <button class="pill-btn is-active" data-lang="java" type="button">Java</button>
+            <button class="pill-btn" data-lang="python" type="button">Python</button>
+            <button class="pill-btn" data-lang="cpp" type="button">C++</button>
+            <button class="pill-btn" data-lang="js" type="button">JavaScript</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="toolbar-label">Range 2..N</span>
+          <div class="pill-group" id="spfNPresets">
+            <button class="pill-btn is-active" data-n="10" type="button">10 (Class)</button>
+            <button class="pill-btn" data-n="12" type="button">12</button>
+            <button class="pill-btn" data-n="16" type="button">16</button>
+            <button class="pill-btn" data-n="20" type="button">20</button>
+            <button class="pill-btn" data-n="24" type="button">24</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dryrun-layout">
+        <div class="card">
+          <div class="card-title">
+            <span id="spfCodeHeader">Java Code</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="step-badge" id="spfNBadge">N = 10</span>
+              <button class="btn btn-ghost btn-sm" id="spfCopyBtn" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="code-box" id="spfCodeBox"></div>
+          <div class="bridge-callout">
+            <strong>Key Guard:</strong> <code>if (spf[j] == j)</code> ensures a larger prime never overwrites a smaller prime factor — enabling <strong>O(log N)</strong> prime factorization!
+          </div>
+          <div class="badge-row">
+            <div class="complexity-pill">Build SPF: <span>O(N log log N)</span></div>
+            <div class="complexity-pill">Factorize Query: <span>O(log N)</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Live Step Narration</span>
+            <span>Green = Prime · Blue = Updated · Amber = Protected</span>
+          </div>
+          <div class="narration-box" id="spfNarration"></div>
+
+          <div class="watch-metrics">
+            <div class="watch-box">
+              <div class="label">Pointer i</div>
+              <div class="val" id="spfValI" style="color:var(--ptr-i);">—</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Pointer j</div>
+              <div class="val" id="spfValJ" style="color:var(--ptr-j);">—</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Guard Check</div>
+              <div class="val" id="spfValGuard" style="font-size:0.82rem;">—</div>
+            </div>
+            <div class="watch-box">
+              <div class="label">Writes (Kept)</div>
+              <div class="val" id="spfValUpdates" style="font-size:0.9rem;">0</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-title" style="margin-bottom:6px;">
+              <span id="spfArrayTitle">int[] spf (indices 2..10)</span>
+              <span>Click any cell to factorize</span>
+            </div>
+            <div class="spf-grid" id="spfArrayWrap"></div>
+          </div>
+
+          <div class="spf-factor-card">
+            <div class="toolbar-group" style="justify-content:space-between;">
+              <span class="toolbar-label">Try O(log N) Factorization</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:0.8rem;color:var(--text-muted);font-weight:700;">x =</span>
+                <input class="n-input" id="spfFactorInput" type="number" min="2" max="10" value="10" aria-label="Number to factorize using SPF" />
+              </div>
+            </div>
+            <div id="spfFactorChain"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="transport-bar">
+        <div class="transport-scrubber">
+          <span class="step-badge" id="spfStepBadge">Step 0 / 0</span>
+          <input type="range" id="spfScrubber" min="0" max="0" value="0" aria-label="SPF step scrubber" />
+        </div>
+        <div class="transport-row">
+          <div class="transport-btns">
+            <button class="btn btn-secondary" id="spfResetBtn" type="button">⏮ Reset</button>
+            <button class="btn btn-secondary" id="spfBackBtn" type="button">◀ Back</button>
+            <button class="btn btn-primary" id="spfPlayBtn" type="button">▶ Play</button>
+            <button class="btn btn-secondary" id="spfStepBtn" type="button">Step ▶</button>
+            <button class="btn btn-secondary" id="spfNextIBtn" type="button">Next i ⏭</button>
+            <button class="btn btn-secondary" id="spfEndBtn" type="button">Skip ⏭</button>
+          </div>
+          <label class="speed-control">
+            Speed <span id="spfSpeedVal" class="mono">1.0×</span>
+            <input type="range" id="spfSpeed" min="150" max="1250" step="50" value="750" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 5: WHY IT WORKS & COMPLEXITY RACE
          ==================================================================== -->
     <section class="view-panel" id="view-insights" aria-label="Algorithm Insights and Complexity Race">
       <div class="insights-grid">
@@ -507,7 +626,7 @@
         <div class="shortcut-row"><span>Play / Pause active visualizer</span><kbd>Space</kbd></div>
         <div class="shortcut-row"><span>Step forward / backward</span><span><kbd>→</kbd> / <kbd>←</kbd></span></div>
         <div class="shortcut-row"><span>Reset current visualizer</span><kbd>R</kbd></div>
-        <div class="shortcut-row"><span>Switch tabs 1–4</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+        <div class="shortcut-row"><span>Switch tabs 1–5</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></span></div>
         <div class="shortcut-row"><span>Toggle Whiteboard / Code Lab theme</span><kbd>T</kbd></div>
       </div>
     </div>
@@ -519,6 +638,7 @@
   <script defer src="js/sieve-view.js"></script>
   <script defer src="js/dryrun-view.js"></script>
   <script defer src="js/divisors-view.js"></script>
+  <script defer src="js/spf-view.js"></script>
   <script defer src="js/insights-view.js"></script>
   <script defer src="js/app.js"></script>
 </body>

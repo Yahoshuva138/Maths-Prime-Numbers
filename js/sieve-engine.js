@@ -478,7 +478,136 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Complexity Race Benchmark Runner
+     4. Smallest Prime Factor (SPF) Snapshot Builder & O(log N) Factorization
+     ------------------------------------------------------------------------ */
+  function buildSpfSteps(N) {
+    const steps = [];
+    const spf = Array(N + 1).fill(0);
+    const state = Array(N + 1).fill(''); // '' | 'is-prime' | 'is-updated' | 'is-protected'
+    let updates = 0;
+    let skips = 0;
+
+    const snap = (lineKey, msg, opts = {}) => {
+      steps.push({
+        lineKey,
+        msg,
+        spf: spf.slice(),
+        state: state.slice(),
+        i: opts.i ?? null,
+        j: opts.j ?? null,
+        pulse: opts.pulse ?? null,
+        guardCond: opts.guardCond ?? '—',
+        updates,
+        skips,
+        done: Boolean(opts.done),
+        isNewI: Boolean(opts.isNewI),
+        protectedIdx: opts.protectedIdx ?? null
+      });
+    };
+
+    snap('alloc', `Create <strong>int[] spf</strong> of size <strong>N + 1 = ${N + 1}</strong>.`);
+
+    for (let i = 2; i <= N; i++) spf[i] = i;
+    snap('initLoop', `Initialize <strong>spf[i] = i</strong> for all numbers from <strong>2 to ${N}</strong> (each assumes itself as SPF).`);
+
+    let lastI = 2;
+    for (let i = 2; i * i <= N; i++) {
+      lastI = i + 1;
+      snap('outerLoop', `Outer loop: <strong>i = ${i}</strong> (${i}×${i} = ${i * i} ≤ ${N} ✅).`, {
+        i,
+        guardCond: `${i * i} ≤ ${N} ✅`,
+        isNewI: true
+      });
+
+      if (spf[i] === i) {
+        state[i] = 'is-prime';
+        snap('ifPrime', `<strong>spf[${i}] == ${i}</strong> → <strong>${i}</strong> is prime! Check multiples from ${i}² = ${i * i}.`, {
+          i,
+          pulse: i,
+          guardCond: `spf[${i}] == ${i} ✅`
+        });
+
+        for (let j = i * i; j <= N; j += i) {
+          snap('innerLoop', `Inner loop: <strong>j = ${j}</strong> (multiple of ${i}).`, {
+            i,
+            j,
+            guardCond: `${j} ≤ ${N} ✅`
+          });
+
+          if (spf[j] === j) {
+            spf[j] = i;
+            state[j] = 'is-updated';
+            updates++;
+            snap('setSpf', `<strong>spf[${j}] == ${j}</strong> (unmarked) → set <strong>spf[${j}] = ${i}</strong>.`, {
+              i,
+              j,
+              pulse: j,
+              guardCond: `spf[${j}] == ${j} ✅`
+            });
+          } else {
+            skips++;
+            snap('ifUnmarked', `<strong>spf[${j}]</strong> is already <strong>${spf[j]}</strong> — do not overwrite!`, {
+              i,
+              j,
+              protectedIdx: j,
+              guardCond: `spf[${j}]=${spf[j]} ≠ ${j} 🛡️`
+            });
+          }
+        }
+      } else {
+        snap('ifPrime', `<strong>spf[${i}] = ${spf[i]} ≠ ${i}</strong> — ${i} is composite, skip!`, {
+          i,
+          guardCond: `spf[${i}] != ${i} ⏭`
+        });
+      }
+    }
+
+    snap('outerLoop', `Exit outer loop: <strong>i = ${lastI}</strong> has <strong>${lastI * lastI} &gt; ${N}</strong> ❌.`, {
+      i: lastI,
+      guardCond: `${lastI * lastI} ≤ ${N} ❌`
+    });
+
+    for (let k = 2; k <= N; k++) {
+      if (spf[k] === k) state[k] = 'is-prime';
+    }
+
+    snap('returnRes', `Done! <strong>spf[2..${N}] = [${spf.slice(2).join(', ')}]</strong>. Click any cell below to factorize in <strong>O(log N)</strong>!`, {
+      done: true,
+      guardCond: 'Complete ✅'
+    });
+
+    return steps;
+  }
+
+  function computeFullSpf(N) {
+    const spf = Array(N + 1).fill(0);
+    for (let i = 2; i <= N; i++) spf[i] = i;
+    for (let i = 2; i * i <= N; i++) {
+      if (spf[i] === i) {
+        for (let j = i * i; j <= N; j += i) {
+          if (spf[j] === j) spf[j] = i;
+        }
+      }
+    }
+    return spf;
+  }
+
+  function traceSpfFactorization(num, spfArr) {
+    const chain = [];
+    const primes = [];
+    let x = num;
+    while (x > 1 && spfArr[x] > 0) {
+      const p = spfArr[x];
+      const nextX = x / p;
+      chain.push({ x, p, nextX });
+      primes.push(p);
+      x = nextX;
+    }
+    return { num, chain, primes };
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Complexity Race Benchmark Runner
      ------------------------------------------------------------------------ */
   function runComplexityRace(N) {
     // 1. Brute Force O(N^2) — cap actual tight loop at N<=15000 for snappy UI, exact formula above
@@ -578,6 +707,9 @@
     buildWhiteboardSteps,
     buildDryRunSteps,
     buildDivisorsSteps,
+    buildSpfSteps,
+    computeFullSpf,
+    traceSpfFactorization,
     runComplexityRace
   };
 })(window);
