@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Count Factors Using SPF — Dry Run (N = 12)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --hl-line: rgba(56, 189, 248, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 18px;
+    }
+
+    .topbar { text-align: center; }
+    .topbar h1 { font-size: 1.55rem; }
+    .topbar .sub { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 18px;
+      width: 100%;
+      max-width: 1060px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .code-box {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      background: #0b1120;
+      border-radius: 12px;
+      padding: 12px 0;
+      border: 1px solid #1e293b;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 14px;
+      border-left: 3px solid transparent;
+      white-space: pre;
+    }
+
+    .code-line .ln { width: 24px; color: #475569; flex-shrink: 0; }
+    .code-line.active { background: var(--hl-line); border-left-color: var(--blue); }
+
+    .narration {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      line-height: 1.45;
+    }
+
+    .narration strong { color: #fde047; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .metric {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .metric.pulse {
+      transform: scale(1.06);
+      border-color: var(--amber);
+    }
+
+    .metric .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .metric .val { margin-top: 4px; font-size: 1.45rem; font-weight: 800; font-family: monospace; }
+
+    .formula-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: monospace;
+      font-size: 1.05rem;
+      text-align: center;
+      color: var(--green);
+      font-weight: 700;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badges { display: flex; gap: 10px; margin-top: auto; font-size: 0.82rem; font-weight: 700; }
+    .badge { background: #0b1120; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
+    .badge span { color: var(--blue); }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+    }
+
+    button {
+      border: none;
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    button.sec { background: #334155; color: var(--text); }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1><code>countFactors(12, spf)</code> — Live Dry Run</h1>
+    <div class="sub">Formula: <code>ans = ans × (cnt + 1)</code> for each prime factor <code>x = spf[N]</code></div>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="card-title"><span>Java Code</span><span>N = 12</span></div>
+      <div class="code-box" id="codeBox"></div>
+      <div class="badges">
+        <div class="badge">Time: <span>O(log N)</span></div>
+        <div class="badge">Space: <span>O(1) aux</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Live Step Narration</span>
+        <span id="stepCounter">Step 0 / 0</span>
+      </div>
+      <div class="narration" id="narration">Press <strong>Step →</strong> or <strong>Play</strong> to begin.</div>
+
+      <div class="metrics">
+        <div class="metric" id="mN"><div class="label">N</div><div class="val" id="valN" style="color: var(--blue);">12</div></div>
+        <div class="metric" id="mX"><div class="label">x = spf[N]</div><div class="val" id="valX" style="color: var(--amber);">—</div></div>
+        <div class="metric" id="mCnt"><div class="label">cnt</div><div class="val" id="valCnt">—</div></div>
+        <div class="metric" id="mAns"><div class="label">ans</div><div class="val" id="valAns" style="color: var(--green);">1</div></div>
+      </div>
+
+      <div class="formula-box" id="formulaBox">ans = 1</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="playBtn">▶ Play</button>
+    <button id="stepBtn" class="sec">Step →</button>
+    <button id="resetBtn" class="sec">Reset</button>
+  </div>
+
+  <script>
+    const START_N = 12;
+    const SPF = [0, 1, 2, 3, 2, 5, 2, 7, 2, 3, 2, 11, 2];
+
+    const CODE_LINES = [
+      'int countFactors(int N, int[] spf) {',
+      '    int ans = 1;',
+      '    while (N > 1) {',
+      '        int x = spf[N];',
+      '        int cnt = 0;',
+      '        while (N % x == 0) {',
+      '            cnt++;',
+      '            N = N / x;',
+      '        }',
+      '        ans = ans * (cnt + 1);',
+      '    }',
+      '    return ans;',
+      '}'
+    ];
+
+    const codeBox = document.getElementById('codeBox');
+    const narration = document.getElementById('narration');
+    const stepCounter = document.getElementById('stepCounter');
+    const valN = document.getElementById('valN');
+    const valX = document.getElementById('valX');
+    const valCnt = document.getElementById('valCnt');
+    const valAns = document.getElementById('valAns');
+    const formulaBox = document.getElementById('formulaBox');
+    const playBtn = document.getElementById('playBtn');
+    const stepBtn = document.getElementById('stepBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let steps = [];
+    let idx = 0;
+    let timer = null;
+
+    function renderCode() {
+      codeBox.innerHTML = CODE_LINES.map((line, i) =>
+        `<div class="code-line" id="cl-${i + 1}"><span class="ln">${i + 1}</span><span>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span></div>`
+      ).join('');
+    }
+
+    function buildSteps() {
+      const s = [];
+      let N = START_N;
+      let ans = 1;
+      const parts = [];
+
+      const snap = (line, msg, opts = {}) => {
+        s.push({
+          line, msg,
+          N, ans,
+          x: opts.x ?? '—',
+          cnt: opts.cnt ?? '—',
+          formula: opts.formula ?? `ans = ${ans}`,
+          pulse: opts.pulse ?? null
+        });
+      };
+
+      snap(2, 'Initialize <strong>ans = 1</strong>. Start with <strong>N = 12</strong>.', { pulse: 'mAns' });
+
+      while (N > 1) {
+        const x = SPF[N];
+        let cnt = 0;
+        snap(4, `<strong>N = ${N} &gt; 1</strong> → grab smallest prime factor <strong>x = spf[${N}] = ${x}</strong>.`, { x, cnt: 0, pulse: 'mX' });
+
+        while (N % x === 0) {
+          cnt++;
+          const oldN = N;
+          N = N / x;
+          snap(8, `<strong>${oldN} % ${x} == 0</strong> → <strong>cnt = ${cnt}</strong>, update <strong>N = ${oldN} / ${x} = ${N}</strong>.`, { x, cnt, pulse: 'mN' });
+        }
+
+        const prevAns = ans;
+        ans = ans * (cnt + 1);
+        parts.push(`(${cnt} + 1)`);
+        snap(10, `Multiply: <strong>ans = ${prevAns} × (${cnt} + 1) = ${ans}</strong>.`, {
+          x, cnt,
+          formula: `ans = ${parts.join(' × ')} = ${ans}`,
+          pulse: 'mAns'
+        });
+      }
+
+      snap(12, `<strong>N = 1</strong> — exit loop! Return <strong>ans = ${ans}</strong> (divisors of 12: 1, 2, 3, 4, 6, 12).`, {
+        formula: `Final Answer: ${ans}`,
+        pulse: 'mAns'
+      });
+
+      return s;
+    }
+
+    function render(st) {
+      document.querySelectorAll('.code-line').forEach(el => el.classList.remove('active'));
+      if (st.line) {
+        const el = document.getElementById(`cl-${st.line}`);
+        if (el) el.classList.add('active');
+      }
+
+      document.querySelectorAll('.metric').forEach(m => m.classList.remove('pulse'));
+      if (st.pulse) {
+        const m = document.getElementById(st.pulse);
+        if (m) m.classList.add('pulse');
+      }
+
+      narration.innerHTML = st.msg;
+      stepCounter.textContent = `Step ${idx} / ${steps.length}`;
+      valN.textContent = st.N;
+      valX.textContent = st.x;
+      valCnt.textContent = st.cnt;
+      valAns.textContent = st.ans;
+      formulaBox.textContent = st.formula;
+    }
+
+    function step() {
+      if (idx >= steps.length) {
+        stop();
+        return;
+      }
+      render(steps[idx++]);
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      playBtn.textContent = '▶ Play';
+    }
+
+    function play() {
+      if (timer) {
+        stop();
+        return;
+      }
+      if (idx >= steps.length) reset();
+      playBtn.textContent = '⏸ Pause';
+      step();
+      timer = setInterval(step, 950);
+    }
+
+    function reset() {
+      stop();
+      steps = buildSteps();
+      idx = 0;
+      render({
+        line: null,
+        msg: 'Press <strong>Step →</strong> or <strong>Play</strong> to begin.',
+        N: START_N,
+        x: '—',
+        cnt: '—',
+        ans: 1,
+        formula: 'ans = 1'
+      });
+      stepCounter.textContent = `Step 0 / ${steps.length}`;
+    }
+
+    playBtn.addEventListener('click', play);
+    stepBtn.addEventListener('click', () => { stop(); step(); });
+    resetBtn.addEventListener('click', reset);
+
+    renderCode();
+    reset();
+  </script>
+</body>
+</html>

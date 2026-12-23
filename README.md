@@ -28,9 +28,9 @@ Original Sieve deployment: [sievevisualizer.vercel.app](https://sievevisualizer.
    - Compare **`O(√n)` (`d*d ≤ n`)** vs **`O(n)` (`while n > 1`)** across **Java**, **Python**, **C++**, and **JavaScript**.
    - Live expanded product (`2 × 2 × 2 × 2 × 3`), exponential notation (`2⁴ × 3¹`), and automatic **Divisor Count Bridge** (`τ(48) = (4+1)×(1+1) = 10`).
 
-5. **Smallest Prime Factor (SPF) & `O(log N)` Factorization (`5`)**
-   - Multi-language dry run (**Java**, **Python**, **C++**, **JavaScript**) of `smallestPrimeFactor(N)` showing the `if (spf[j] == j)` guard that prevents larger primes from overwriting smaller prime factors.
-   - Customizable `N` (`10`, `12`, `16`, `20`, `24`) and interactive **`O(log N)` Prime Factorization Explorer**—click any number `x` to trace its division chain `x ÷ spf[x]`.
+5. **Smallest Prime Factor (SPF) & `countFactors(N, spf)` (`5`)**
+   - **Build `spf[]` (`O(N log log N)`):** Multi-language dry run (**Java**, **Python**, **C++**, **JavaScript**) of `smallestPrimeFactor(N)` showing the `if (spf[j] == j)` guard and interactive **`O(log N)` Prime Factorization Explorer**.
+   - **`countFactors(N, spf)` (`O(log N)`):** Live dry run of `ans = ans × (cnt + 1)` across Java/Python/C++/JS with customizable `N` (`12`, `24`, `36`, `48`, `60`, `100`, up to `200`), live `N`, `x = spf[N]`, `cnt`, `ans` watch cards, and final divisor list.
 
 6. **Proofs & Complexity Race (`6`)**
    - **Proof 1 (`√N` bound):** Interactive factor-pair symmetry explorer showing why every composite `M` has a factor `≤ √M`.
@@ -73,7 +73,8 @@ Original Sieve deployment: [sievevisualizer.vercel.app](https://sievevisualizer.
     ├── DRY RUN_PRIME.html      # Original n=10 Java dry run HTML
     ├── Count Divisors.html     # Original 1–12 Count Divisors HTML
     ├── Prime Factorization Division Ladder.html # Original n=48 Division Ladder HTML
-    └── Smallest Prime Factor (SPF).html # Original N=10 SPF dry run HTML
+    ├── Smallest Prime Factor (SPF).html # Original N=10 SPF dry run HTML
+    └── countFactors.html       # Original N=12 countFactors(N, spf) dry run HTML
 ```
 
 ## Running Locally & Deploying

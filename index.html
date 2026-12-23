@@ -50,7 +50,7 @@
           Division Ladder <span class="tab-kbd">4</span>
         </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="spf">
-          SPF Sieve <span class="tab-kbd">5</span>
+          SPF &amp; Factors <span class="tab-kbd">5</span>
         </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="insights">
           Proofs &amp; Race <span class="tab-kbd">6</span>
@@ -524,12 +524,18 @@
     </section>
 
     <!-- ====================================================================
-         TAB 5: SMALLEST PRIME FACTOR (SPF) & O(log N) FACTORIZATION
+         TAB 5: SMALLEST PRIME FACTOR (SPF) + countFactors(N, spf)
          ==================================================================== -->
-    <section class="view-panel" id="view-spf" aria-label="Smallest Prime Factor Visualizer">
+    <section class="view-panel" id="view-spf" aria-label="Smallest Prime Factor and Count Factors Visualizer">
       <div class="card dryrun-toolbar">
         <div class="toolbar-group">
-          <span class="toolbar-label">Language</span>
+          <span class="toolbar-label">Mode</span>
+          <div class="pill-group" id="spfSubModeTabs">
+            <button class="pill-btn is-active" data-submode="build" type="button">Build spf[] · O(N log log N)</button>
+            <button class="pill-btn" data-submode="countFactors" type="button">countFactors(N, spf) · O(log N)</button>
+          </div>
+
+          <span class="toolbar-label" style="margin-left:6px;">Language</span>
           <div class="pill-group" id="spfLangTabs">
             <button class="pill-btn is-active" data-lang="java" type="button">Java</button>
             <button class="pill-btn" data-lang="python" type="button">Python</button>
@@ -538,7 +544,7 @@
           </div>
         </div>
 
-        <div class="toolbar-group">
+        <div class="toolbar-group" id="spfBuildControls">
           <span class="toolbar-label">Range 2..N</span>
           <div class="pill-group" id="spfNPresets">
             <button class="pill-btn is-active" data-n="10" type="button">10 (Class)</button>
@@ -548,9 +554,23 @@
             <button class="pill-btn" data-n="24" type="button">24</button>
           </div>
         </div>
+
+        <div class="toolbar-group" id="spfCfControls" style="display:none;">
+          <span class="toolbar-label">Input N</span>
+          <div class="pill-group" id="spfCfPresets">
+            <button class="pill-btn is-active" data-n="12" type="button">12 (Class)</button>
+            <button class="pill-btn" data-n="24" type="button">24</button>
+            <button class="pill-btn" data-n="36" type="button">36</button>
+            <button class="pill-btn" data-n="48" type="button">48</button>
+            <button class="pill-btn" data-n="60" type="button">60</button>
+            <button class="pill-btn" data-n="100" type="button">100</button>
+          </div>
+          <input class="n-input" id="cfNInput" type="number" min="2" max="200" value="12" aria-label="Input N for countFactors" />
+        </div>
       </div>
 
-      <div class="dryrun-layout">
+      <!-- Sub-mode 1: Build spf[] -->
+      <div class="dryrun-layout" id="spfBuildPane">
         <div class="card">
           <div class="card-title">
             <span id="spfCodeHeader">Java Code</span>
@@ -613,6 +633,57 @@
             </div>
             <div id="spfFactorChain"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- Sub-mode 2: countFactors(N, spf) Dry Run -->
+      <div class="dryrun-layout" id="spfCfPane" style="display:none;">
+        <div class="card">
+          <div class="card-title">
+            <span id="cfCodeHeader">Java Code</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="step-badge" id="cfNBadge">N = 12</span>
+              <button class="btn btn-ghost btn-sm" id="cfCopyBtn" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="code-box" id="cfCodeBox"></div>
+          <div class="bridge-callout">
+            <strong>Product Rule:</strong> If <code>N = p₁^a × p₂^b × ...</code>, total factors = <code>(a + 1) × (b + 1) × ...</code> found in <strong>O(log N)</strong> jumps!
+          </div>
+          <div class="badge-row">
+            <div class="complexity-pill">Time: <span>O(log N)</span></div>
+            <div class="complexity-pill">Space: <span>O(1) aux</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Live Step Narration</span>
+            <span>Using Precomputed spf[]</span>
+          </div>
+          <div class="narration-box" id="cfNarration"></div>
+
+          <div class="watch-metrics">
+            <div class="watch-box" id="cfMetricN">
+              <div class="label">N</div>
+              <div class="val" id="cfValN" style="color:var(--ptr-i);">12</div>
+            </div>
+            <div class="watch-box" id="cfMetricX">
+              <div class="label">x = spf[N]</div>
+              <div class="val" id="cfValX" style="color:var(--ptr-j);">—</div>
+            </div>
+            <div class="watch-box" id="cfMetricCnt">
+              <div class="label">cnt</div>
+              <div class="val" id="cfValCnt">—</div>
+            </div>
+            <div class="watch-box" id="cfMetricAns">
+              <div class="label">ans</div>
+              <div class="val" id="cfValAns" style="color:var(--prime-ok);">1</div>
+            </div>
+          </div>
+
+          <div class="cf-formula-box" id="cfFormulaBox">ans = 1</div>
+          <div class="cf-divisors-box" id="cfDivisorsBox"></div>
         </div>
       </div>
 

@@ -606,6 +606,81 @@
     return { num, chain, primes };
   }
 
+  function buildCountFactorsSteps(startN) {
+    const targetN = Math.max(2, Math.min(200, Math.round(startN || 12)));
+    const spf = computeFullSpf(targetN);
+    const steps = [];
+    let N = targetN;
+    let ans = 1;
+    const parts = [];
+    const expSummary = [];
+
+    const snap = (lineKey, msg, opts = {}) => {
+      steps.push({
+        lineKey,
+        msg,
+        startN: targetN,
+        N,
+        ans,
+        x: opts.x ?? '—',
+        cnt: opts.cnt ?? '—',
+        formula: opts.formula ?? `ans = ${ans}`,
+        pulse: opts.pulse ?? null,
+        parts: parts.slice(),
+        expSummary: expSummary.slice(),
+        done: Boolean(opts.done),
+        divisors: opts.done ? getDivisors(targetN) : []
+      });
+    };
+
+    snap('initAns', `Initialize <strong>ans = 1</strong>. Start with <strong>N = ${targetN}</strong>.`, { pulse: 'mAns' });
+
+    while (N > 1) {
+      const x = spf[N];
+      let cnt = 0;
+      snap('getX', `<strong>N = ${N} &gt; 1</strong> → grab smallest prime factor <strong>x = spf[${N}] = ${x}</strong>.`, {
+        x,
+        cnt: 0,
+        pulse: 'mX'
+      });
+
+      while (N % x === 0) {
+        cnt++;
+        const oldN = N;
+        N = N / x;
+        snap('divN', `<strong>${oldN} % ${x} == 0</strong> → <strong>cnt = ${cnt}</strong>, update <strong>N = ${oldN} / ${x} = ${N}</strong>.`, {
+          x,
+          cnt,
+          pulse: 'mN'
+        });
+      }
+
+      const prevAns = ans;
+      ans = ans * (cnt + 1);
+      parts.push(`(${cnt} + 1)`);
+      expSummary.push(cnt > 1 ? `${x}${toSup(cnt)}` : `${x}`);
+      snap('mulAns', `Multiply: <strong>ans = ${prevAns} × (${cnt} + 1) = ${ans}</strong>.`, {
+        x,
+        cnt,
+        formula: `ans = ${parts.join(' × ')} = ${ans}`,
+        pulse: 'mAns'
+      });
+    }
+
+    const divs = getDivisors(targetN);
+    snap(
+      'returnAns',
+      `<strong>N = 1</strong> — exit loop! Return <strong>ans = ${ans}</strong> (${divs.length} divisors of ${targetN}: <strong>${divs.join(', ')}</strong>).`,
+      {
+        formula: `Final Answer: ${ans}  (${targetN} = ${expSummary.join(' × ')})`,
+        pulse: 'mAns',
+        done: true
+      }
+    );
+
+    return steps;
+  }
+
   /* ------------------------------------------------------------------------
      5. Prime Factorization Division Ladder Builder
      ------------------------------------------------------------------------ */
@@ -851,6 +926,7 @@
     buildSpfSteps,
     computeFullSpf,
     traceSpfFactorization,
+    buildCountFactorsSteps,
     buildLadderSteps,
     runComplexityRace
   };

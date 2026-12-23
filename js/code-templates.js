@@ -585,6 +585,94 @@
     }
   };
 
+  const COUNT_FACTORS_TEMPLATES = {
+    java: {
+      label: 'Java',
+      lines: [
+        'int countFactors(int N, int[] spf) {',
+        '    int ans = 1;',
+        '    while (N > 1) {',
+        '        int x = spf[N];',
+        '        int cnt = 0;',
+        '        while (N % x == 0) {',
+        '            cnt++;',
+        '            N = N / x;',
+        '        }',
+        '        ans = ans * (cnt + 1);',
+        '    }',
+        '    return ans;',
+        '}'
+      ],
+      map: {
+        initAns: 2, whileN: 3, getX: 4, initCnt: 5,
+        whileDiv: 6, incCnt: 7, divN: 8, mulAns: 10, returnAns: 12
+      }
+    },
+    python: {
+      label: 'Python',
+      lines: [
+        'def count_factors(N: int, spf: list[int]) -> int:',
+        '    ans = 1',
+        '    while N > 1:',
+        '        x = spf[N]',
+        '        cnt = 0',
+        '        while N % x == 0:',
+        '            cnt += 1',
+        '            N //= x',
+        '        ans *= (cnt + 1)',
+        '    return ans'
+      ],
+      map: {
+        initAns: 2, whileN: 3, getX: 4, initCnt: 5,
+        whileDiv: 6, incCnt: 7, divN: 8, mulAns: 9, returnAns: 10
+      }
+    },
+    cpp: {
+      label: 'C++',
+      lines: [
+        'int countFactors(int N, const vector<int>& spf) {',
+        '    int ans = 1;',
+        '    while (N > 1) {',
+        '        int x = spf[N];',
+        '        int cnt = 0;',
+        '        while (N % x == 0) {',
+        '            cnt++;',
+        '            N = N / x;',
+        '        }',
+        '        ans = ans * (cnt + 1);',
+        '    }',
+        '    return ans;',
+        '}'
+      ],
+      map: {
+        initAns: 2, whileN: 3, getX: 4, initCnt: 5,
+        whileDiv: 6, incCnt: 7, divN: 8, mulAns: 10, returnAns: 12
+      }
+    },
+    js: {
+      label: 'JavaScript',
+      lines: [
+        'function countFactors(N, spf) {',
+        '  let ans = 1;',
+        '  while (N > 1) {',
+        '    const x = spf[N];',
+        '    let cnt = 0;',
+        '    while (N % x === 0) {',
+        '      cnt++;',
+        '      N = Math.floor(N / x);',
+        '    }',
+        '    ans = ans * (cnt + 1);',
+        '  }',
+        '  return ans;',
+        '}'
+      ],
+      map: {
+        initAns: 2, whileN: 3, getX: 4, initCnt: 5,
+        whileDiv: 6, incCnt: 7, divN: 8, mulAns: 10, returnAns: 12
+      }
+    }
+  };
+
   function escapeHtml(str) {
     return str
       .replace(/&/g, '&amp;')
@@ -622,7 +710,7 @@
 
     // Known method names
     work = work.replace(
-      /\b(sieve|sieveNaive|sieve_naive|countDivisors|count_divisors|smallestPrimeFactor|smallest_prime_factor|factorize|factorizeBasic|factorize_basic|fill|add|append|push_back|push|begin|end|floor)\b/g,
+      /\b(sieve|sieveNaive|sieve_naive|countDivisors|count_divisors|smallestPrimeFactor|smallest_prime_factor|countFactors|count_factors|factorize|factorizeBasic|factorize_basic|fill|add|append|push_back|push|begin|end|floor)\b/g,
       (m) => stash(`<span class="syn-fn">${m}</span>`)
     );
 
@@ -646,6 +734,7 @@
     SIEVE_TEMPLATES,
     DIVISOR_TEMPLATES,
     SPF_TEMPLATES,
+    COUNT_FACTORS_TEMPLATES,
     LADDER_TEMPLATES,
     renderCodeBox
   };
